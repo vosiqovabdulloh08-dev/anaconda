@@ -106,7 +106,7 @@ export function createSnake({ quality = 1, textures }) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_HEAD)
       .replace('#include <beginnormal_vertex>', VERT_NORMAL).replace('#include <begin_vertex>', VERT_POS)
   }
-  const mat = new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.3, iridescence: 0.5, iridescenceIOR: 1.5, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 420 })
+  const mat = new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.3 })
   mat.onBeforeCompile = (sh) => {
     patchVertex(sh)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', /* glsl */`#include <common>
@@ -142,7 +142,7 @@ diffuseColor.rgb = mix(dark, uMetal*mix(vec3(0.16,0.08,0.035), vec3(1.0), smooth
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gGold;')
       .replace('#include <normal_fragment_maps>', 'vec3 T = normalize(vTan - normal*dot(vTan,normal)); normal = normalize(T*gN.x + cross(T,normal)*gN.y + normal*gN.z);')
       .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normal;')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= 1.0-gGold; material.iridescence *= 1.0-gGold;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= 1.0-gGold;')
       .replace('#include <aomap_fragment>', `float occ = mix(0.1, 1.0, smoothstep(0.0,0.5,gH));
 reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= occ; reflectedLight.directSpecular *= mix(0.4,1.0,occ); clearcoatSpecularIndirect *= occ; clearcoatSpecularDirect *= occ;`)
   }

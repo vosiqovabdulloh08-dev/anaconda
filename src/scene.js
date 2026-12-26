@@ -88,7 +88,7 @@ export async function createStage(canvas, onLost) {
   const envs = await studioEnvs(renderer, 12, 128)
 
   const sun = new THREE.DirectionalLight('#fff', 2), rim = new THREE.DirectionalLight('#ff1420', 6)
-  sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); sun.shadow.radius = 9; sun.shadow.blurSamples = small ? 12 : 20; sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.12
+  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.blurSamples = 12; sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.12
   Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 170 }); scene.add(sun, sun.target, rim)
 
   // рука: цвет и рельеф кожи запечены в tools/hand.py
@@ -159,7 +159,7 @@ export async function createStage(canvas, onLost) {
     fog.near = 21 + (1 - st.fog) * 300; fog.far = fog.near + 24
     scene.environment = envs[Math.round(st.env * (envs.length - 1))]
     rim.intensity = st.rim; rim.position.set(10, 5, -9)
-    sun.shadow.radius = 7 + 20 * st.shadow
+    sun.shadow.radius = 3.5 + 10 * st.shadow
     sun.position.copy(b1.set(-14, 30, 58).lerp(b2.set(-52, 30, 34), st.arm)); sun.intensity = st.sun
     arm.visible = st.arm > 0.002; arm.position.z = (1 - st.arm) * 150          // рука въезжает со стороны рукава
     wall.visible = st.shadow > 0.01; wall.material.opacity = st.shadow * 0.2 * (1 - view.stone * free); wall.position.z = -9
