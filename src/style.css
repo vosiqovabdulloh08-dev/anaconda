@@ -1,0 +1,98 @@
+:root { --bone: #fbeee4; --ink: var(--bone); --night: #24070b; --garnet: #760a18; --ivory: #f7eee8; --muted: #7a5a56; --serif: 'Oranienbaum', Georgia, serif; --sans: 'Golos Text Variable', system-ui, sans-serif }
+@property --p { syntax: '<percentage>'; inherits: false; initial-value: -40% }
+* { box-sizing: border-box; margin: 0 }
+html { background: #2a0208; -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: #8a4a4a transparent }
+body { font: 400 1rem/1.5 var(--sans); color: var(--night); overflow-x: hidden }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1; text-wrap: balance }
+
+/* слои: фон 0, имя 1, змея 2, интерфейс 3, коллекция 4 */
+.bg { position: fixed; inset: -3px }
+.red { background: radial-gradient(60% 55% at 47% 46%, #c01022 0, #860b19 38%, #4a0510 70%, #220207 100%) }
+.ivory { background: radial-gradient(70% 70% at 40% 45%, #fffaf6, var(--ivory) 70%); -webkit-mask-image: linear-gradient(17deg, #000 var(--p), transparent calc(var(--p) + 38%)); mask-image: linear-gradient(17deg, #000 var(--p), transparent calc(var(--p) + 38%)) }
+canvas { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .8s }
+.ready canvas { opacity: 1 }
+.hero-title { position: fixed; z-index: 1; left: 0; right: 0; top: 10.5vh; display: flex; justify-content: center; font-size: min(31.5vw, 74vh); line-height: .84; color: var(--bone); letter-spacing: -.035em; pointer-events: none; user-select: none }
+.hero-title i { font-style: normal; overflow: hidden; padding: 0 .02em .03em; margin: 0 -.02em }
+.hero-title span { display: block }
+.loading { position: fixed; z-index: 5; left: 50%; top: 64%; transform: translateX(-50%); width: max-content; max-width: 80vw; text-align: center; color: var(--bone) }
+.page { position: relative; z-index: 3 }
+
+.top { position: fixed; z-index: 6; inset: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 22px clamp(20px, 3vw, 48px); color: var(--ink); transition: padding .3s }
+.top.solid { background: var(--ivory); padding-block: 12px }
+.logo { font: 400 1.6rem/1 var(--serif); justify-self: start }
+.top nav { display: flex; gap: 34px }
+.top nav button, .bag-btn { font-size: .94rem; padding: 10px 0 }
+.top nav button { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 0 1px no-repeat; transition: background-size .35s }
+.top nav button:hover { background-size: 100% 1px }
+.bag-btn { justify-self: end } .bag-btn b { font-weight: 500; display: inline-grid; place-items: center; min-width: 1.55em; height: 1.55em; margin-left: 5px; border: 1px solid; border-radius: 1em; font-size: .82em }
+
+.story { height: 1080vh; position: relative }
+.hud { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; color: var(--bone) }
+.hero-ui, .wrist-ui, .shop-ui { position: absolute; inset: 0; padding: clamp(20px, 3vw, 48px) }
+.wrist-ui, .shop-ui { visibility: hidden }
+.hero-ui { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end }
+.hero-ui .btn { justify-self: end }
+.stones p { font: 400 1.7rem/1 var(--serif); margin-bottom: 14px }
+.stones > div { display: flex; gap: 14px }
+.stones button, .gem button { border-radius: 50%; padding: 5px; border: 1px solid transparent; transition: border-color .25s, transform .25s }
+.stones button { width: 52px; height: 60px } .stones svg, .gem svg { display: block; width: 100%; height: 100% }
+.stones button[aria-pressed=true] { border-color: var(--bone) } .stones button:hover { transform: translateY(-3px) }
+.hint { font-size: .94rem; padding-bottom: 12px }
+.btn { padding: 15px 26px; font-weight: 500; transition: background .25s, color .25s }
+.light { background: var(--bone); color: var(--night) } .light:hover { background: #fff }
+.deep { background: var(--garnet); color: var(--bone); width: 100% } .deep:hover { background: #930f20 }
+
+.wrist-ui { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 18px; padding-bottom: 9vh }
+.wrist-ui h2 { font-size: clamp(2.8rem, 5.4vw, 5.6rem); max-width: 7em } .wrist-ui p { max-width: 21em; margin-bottom: 8px }
+
+.shop-ui { color: var(--night) }
+.shop-ui::before { content: ''; position: absolute; inset: 0 0 0 58%; background: linear-gradient(90deg, #f7eee800, var(--ivory) 26%) }
+.pad { position: absolute; inset: 70px 34% 90px 0; cursor: grab; touch-action: pan-y } .pad:active { cursor: grabbing } .pad:focus-visible { outline-offset: -8px }
+.config { position: absolute; right: clamp(20px, 5vw, 90px); top: 50%; transform: translateY(-48%); width: min(330px, 30vw) }
+.config h2 { font-size: clamp(3rem, 5vw, 5rem); margin-left: -.18em } .price { margin: 14px 0 26px; font-size: 1.1rem; font-variant-numeric: tabular-nums }
+.pick { display: grid; grid-template-columns: 92px 1fr; padding: 15px 0; border-top: 1px solid #24070b26 } .pick-label { color: var(--muted) }
+.pick-row { display: flex; gap: 10px; margin-top: 9px }
+.metal button { width: 40px; height: 40px; border-radius: 50%; padding: 4px; border: 1px solid transparent } .metal span { display: block; height: 100%; border-radius: 50% }
+.gem button { width: 40px; height: 46px; padding: 4px }
+.size button { width: 44px; height: 44px; border: 1px solid #24070b33 }
+.pick-row [aria-pressed=true] { border-color: var(--night) } .size [aria-pressed=true] { background: var(--night); color: var(--bone) }
+.config .btn { margin-top: 12px }
+.views { position: absolute; left: 33%; translate: -50% 0; bottom: 26px; display: flex; background: var(--ivory); border-radius: 22px; white-space: nowrap; align-items: center; gap: 6px; font-size: .94rem }
+.views span { color: var(--muted); margin: 0 14px 0 18px } .views button { min-width: 44px; height: 44px; padding: 0 14px; border-radius: 22px; transition: background .25s, color .25s } .views button:hover { background: #24070b12 } .views [aria-pressed=true] { background: var(--garnet) !important; color: var(--bone) }
+
+.collection { position: relative; z-index: 4; background: var(--ivory); padding: 130px clamp(20px, 3vw, 48px) 34px }
+.col-head { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 46px } .col-head h2 { font-size: clamp(2.8rem, 6.6vw, 7rem) } .col-head p { max-width: 24em; padding-bottom: .6em }
+.cards { display: grid; grid-template-columns: 1.32fr 1fr 1fr; gap: clamp(14px, 1.6vw, 26px); align-items: end }
+.card img { display: block; width: 100%; height: clamp(320px, 41vw, 680px); object-fit: cover } .card.gyurza img { height: clamp(360px, 47vw, 780px) }
+.card-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; align-items: baseline; margin-top: 16px } .card h3 { font-size: 1.6rem } .card-line span { font-variant-numeric: tabular-nums } .card > p { color: var(--muted) }
+.link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; padding: 10px 0 } .link:hover { color: var(--garnet) }
+footer { display: flex; justify-content: space-between; align-items: center; gap: 30px; margin-top: 110px; padding-top: 24px; border-top: 1px solid #24070b26; font-size: .9rem; color: var(--muted) } footer p { max-width: 34em } footer .logo { color: var(--night) }
+
+.bag { border: 0; padding: 0; margin: auto; width: min(460px, calc(100vw - 32px)); max-height: 86vh; background: var(--ivory); color: var(--night) }
+.bag::backdrop { background: #1c0307a6 } .bag[open] { animation: in .45s cubic-bezier(.2, .8, .2, 1) } @keyframes in { from { opacity: 0; transform: translateY(24px) } }
+.bag-in { padding: 28px } .bag-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px } .bag h2 { font-size: 2.5rem } .x { font-size: 1.9rem; line-height: 1; width: 44px; height: 44px; margin-right: -12px } .bag-in > p { margin-bottom: 20px }
+.lines { list-style: none; padding: 0 } .lines li { display: grid; grid-template-columns: 66px 1fr auto; gap: 16px; padding: 16px 0; border-top: 1px solid #24070b26 } .lines img { width: 66px; height: 82px; object-fit: cover } .lines b { font: 400 1.25rem/1.15 var(--serif) } .lines p { font-size: .9rem; color: var(--muted) } .lines .link { font-size: .9rem; padding: 6px 0 } .lines span, .sum span { font-variant-numeric: tabular-nums; white-space: nowrap }
+.sum, .row { display: flex; justify-content: space-between; gap: 20px; padding: 16px 0; border-top: 1px solid #24070b26 } .sum { font-size: 1.15rem; font-weight: 500; margin-bottom: 8px }
+
+.sunlit { position: fixed; inset: 0; z-index: 7; background: linear-gradient(160deg, #d9b295, #b98566 60%, #a26e52); opacity: 0; pointer-events: none; transition: opacity .8s; overflow: hidden }
+.sunlit i { position: absolute; inset: -30%; transform: rotate(-24deg) skewX(-14deg); filter: blur(16px); background: repeating-linear-gradient(90deg, #ffe3c3b8 0 13%, transparent 14.5% 17%), linear-gradient(#0000 0 0); -webkit-mask-image: linear-gradient(#0000 18%, #000 21% 44%, #0000 47% 50%, #000 53% 80%, #0000 84%); mask-image: linear-gradient(#0000 18%, #000 21% 44%, #0000 47% 50%, #000 53% 80%, #0000 84%); opacity: .75 }
+.checkout { position: fixed; z-index: 9; inset: 0 0 0 auto; width: 42%; overflow: auto; background: var(--ivory); padding: 34px clamp(22px, 4vw, 70px) 50px; transform: translateX(100%); visibility: hidden; transition: transform .9s cubic-bezier(.7, 0, .15, 1), visibility 0s .9s; display: flex; flex-direction: column }
+.checkout > .link { align-self: flex-start; margin-bottom: auto } .checkout > :last-child { margin-bottom: auto } .checkout h2 { font-size: clamp(2.8rem, 4.6vw, 4.8rem); margin: 30px 0 26px } .checkout label { display: flex; gap: 10px; align-items: center; min-height: 28px } .checkout input { width: 20px; height: 20px; accent-color: var(--garnet) }
+.checkout textarea { font: inherit; width: 100%; padding: 12px; border: 1px solid #24070b44; background: #fff; margin-bottom: 14px; resize: vertical }
+.paying canvas { z-index: 8 } .paying .sunlit { opacity: 1 } .paying .checkout { transform: none; visibility: visible; transition-delay: 0s }
+
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .top { padding: 14px 20px; grid-template-columns: 1fr auto } .top nav { display: none }
+  .hero-title { top: 24vh; font-size: 34vw }
+  .hero-ui { grid-template-columns: 1fr auto; align-content: end; row-gap: 20px; padding-bottom: 26px } .hero-ui .btn { padding: 15px 16px; white-space: nowrap } .hint { grid-column: 1 / -1; grid-row: 2; text-align: center; padding: 0 } .stones > div { gap: 2px } .stones button { width: 48px; height: 56px }
+  .wrist-ui { padding-bottom: 6vh }
+  .pad { inset: 60px 0 370px 0 } .shop-ui::before { inset: auto 0 0; height: 372px; background: linear-gradient(#f7eee800, var(--ivory) 12%) } .views { left: 50%; bottom: 318px; gap: 0 } .views button:nth-last-child(-n+2) { display: none } .views span { display: none } .views button { padding: 0 11px }
+  .config { left: 20px; right: 20px; top: auto; bottom: 16px; transform: none; width: auto; display: grid; grid-template-columns: auto 1fr; align-items: baseline } .config h2 { font-size: 2.5rem; margin-left: 0 } .price { margin: 0; text-align: right } .config > .pick, .config > .btn { grid-column: 1 / -1 }
+  .pick { padding: 7px 0; grid-template-columns: 1fr auto; align-items: center } .pick > div { display: contents } .pick-value { display: none } .pick-row { margin: 0 } .config .pick:first-of-type { margin-top: 8px }
+  .config .btn { margin-top: 6px }
+  .collection { padding-top: 90px } .col-head { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 30px } .cards { grid-template-columns: 1fr; gap: 44px } .card img, .card.gyurza img { height: 116vw; max-height: 720px } footer { flex-direction: column; align-items: flex-start; margin-top: 70px; gap: 14px }
+  .checkout { inset: 46% 0 0 0; width: auto; transform: translateY(100%); padding: 18px 20px 28px } .checkout h2 { margin: 6px 0 12px; font-size: 2.4rem }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important } }
