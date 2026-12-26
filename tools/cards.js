@@ -21,11 +21,11 @@ window.card = async ({ name, pose, metal, gem, env, bg, cam, at, fov = 24, rot =
   c.position.set(...cam); c.lookAt(...at); r.render(s, c)
   const b = await new Promise((q) => r.domElement.toBlob(q, 'image/jpeg', 0.88)); await fetch('/save/' + name, { method: 'POST', body: b }); return b.size
 }
-const silk = new THREE.MeshPhysicalMaterial({ color: '#7a0414', roughness: 0.34, sheen: 0.7, sheenColor: '#ff2a40', sheenRoughness: 0.35, side: 2 })
+const silk = new THREE.MeshPhysicalMaterial({ color: '#0a4a31', roughness: 0.34, sheen: 0.7, sheenColor: '#4dffb0', sheenRoughness: 0.35, side: 2 })
 const stone = noisy(new THREE.MeshStandardMaterial({ color: '#c9b7a5', roughness: 0.92 }), 'diffuseColor.rgb *= 0.78 + 0.22*nn(vO*1.4) + 0.14*nn(vO*7.0);', '0.22*nn(vO*2.2) + 0.12*nn(vO*6.0) + 0.05*nn(vO*17.0)')
 const marble = noisy(new THREE.MeshPhysicalMaterial({ color: '#050405', roughness: 0.5, envMap: envs[6], envMapIntensity: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.12 }), 'float vein = abs(nn(vO*0.16 + 0.5*nn(vO*0.5)) - 0.5); diffuseColor.rgb += vec3(0.32,0.27,0.24)*smoothstep(0.012,0.0,vein)*nn(vO*1.7);', '0.16*nn(vO*1.2) + 0.03*nn(vO*8.0)')
 window.sets = {
-  cuff: { name: 'cuff', pose: 'cuff', metal: 'yellow', gem: 'emerald', env: 4, bg: '#3a020a', cam: [-8, 10, 80], at: [0, -0.5, 0], polish: [24, 46], sun: [-26, 34, 34], si: 3.2,
+  cuff: { name: 'cuff', pose: 'cuff', metal: 'yellow', gem: 'emerald', env: 4, bg: '#04190f', cam: [-8, 10, 80], at: [0, -0.5, 0], polish: [24, 46], sun: [-26, 34, 34], si: 3.2,
     build: (s) => { const m = new THREE.Mesh(plane((x, y) => { const u = (x * 0.75 + y * 0.66) * 0.14, v = (y * 0.75 - x * 0.66) * 0.05; return -5.6 + 1.7 * noise2(u, v) + 0.5 * Math.sin(u * 5 + 2 * Math.sin(v * 3)) }), silk); s.add(m) } },
   ring: { name: 'ring', pose: 'ring', metal: 'white', gem: 'ruby', env: 6, bg: '#cfc0b2', cam: [-24, 15, 74], at: [0, -2, 0], rot: [0, 0.25, -1.25], sun: [-34, 40, 26], si: 3.6,
     build: (s) => { const b = new THREE.Mesh(rock(26, 16, 20, 0.5, 2), stone); b.position.y = -16.4; const back = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ color: '#cdbdae', roughness: 1 })); back.position.set(0, 0, -34); s.add(b, back) } },

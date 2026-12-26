@@ -28,8 +28,8 @@ function pose({ pts, up, radius, closed }) {
   for (let i = 0; i < N; i++) rad[i] = i * DS < HEAD ? 1 : THREE.MathUtils.lerp(1, radius(i * DS / LEN), smooth(HEAD, HEAD + 7, i * DS))
   return { bend, rad, qs, ps, scale }
 }
-const live = (t) => (1 + 0.5 * smooth(0.12, 0.42, t)) * Math.pow(1 - smooth(0.5, 1.02, t), 0.8) + 0.02
-const cuffR = (t) => (0.98 - 0.1 * smooth(0.15, 0.45, t)) * (1 - 0.94 * Math.pow(smooth(0.66, 1.01, t), 1.25))
+const live = (t) => (1 + 0.72 * smooth(0.12, 0.42, t)) * Math.pow(1 - smooth(0.5, 1.02, t), 0.8) + 0.02
+const cuffR = (t) => (1.1 - 0.1 * smooth(0.15, 0.45, t)) * (1 - 0.94 * Math.pow(smooth(0.66, 1.01, t), 1.25))
 const wrap = (rx, ry, turns, lift, start, spread = 0) => Array.from({ length: 40 }, (_, i) => {
   const t = i / 39, a = start + t * turns * Math.PI * 2
   return [Math.cos(a) * (rx + spread * t), Math.sin(a) * (ry + spread * t), lift * (t - 0.5)]
@@ -106,7 +106,7 @@ export function createSnake({ quality = 1, textures }) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_HEAD)
       .replace('#include <beginnormal_vertex>', VERT_NORMAL).replace('#include <begin_vertex>', VERT_POS)
   }
-  const mat = new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.3 })
+  const mat = new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.2 })
   mat.onBeforeCompile = (sh) => {
     patchVertex(sh)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', /* glsl */`#include <common>
@@ -128,17 +128,26 @@ gPlain = smoothstep(uPolish.x, uPolish.x+5.0, vSkin.y) * (1.0-smoothstep(uPolish
 float edge = vSkin.y + (vn(vSkin*vec2(3.2,1.7))-0.5)*5.0 + (1.0-gH)*1.2;
 gGold = smoothstep(-1.2, 1.2, uGold*${(LEN + 8).toFixed(1)} - 4.0 - (${LEN}.0 - edge));
 float grain = vn(vSkin*vec2(26.0,30.0));
-// рисунок считается один раз на чешуйку, поэтому пятна ступенчатые, как у настоящей гюрзы
+// рисунок слегка подтянут к чешуйкам, поэтому края пятен чуть ступенчатые, как у настоящей змеи
 vec2 cid = cellOf(vec2(vSkin.x/6.2831853*${AROUND}.0 + 0.0, vSkin.y/${TILE})), cp = vec2(cid.x*6.2831853/${AROUND}.0, cid.y*${TILE});
 float own = h21(cid*1.37+3.1), bodyK = smoothstep(4.6, 6.6, vSkin.y);
-vec2 at0 = mix(vSkin, cp, bodyK);
-float saddle = smoothstep(-0.15, 0.45, sin(at0.y*0.98 + 1.3*sign(at0.x)*smoothstep(0.1,0.5,abs(at0.x)) + 1.5*vn(at0*vec2(0.9,0.35))) - 0.75*smoothstep(0.7,1.7,abs(at0.x)));
-gTone = mix(0.55+0.9*grain, 0.55+0.9*own, bodyK);
-vec3 coat = mix(vec3(0.026,0.02,0.018), vec3(0.003,0.0026,0.0035), saddle);
-coat = mix(coat, vec3(0.075,0.058,0.05), 0.8*gBelly);
+vec2 at0 = mix(vSkin, cp, 0.38*bodyK);
+float av = abs(at0.x), wob = (vn(at0*vec2(2.6,1.9))-0.5)*0.55;
+// по спине два ряда чёрных пятен вразбежку, по бокам глазки с жёлтой серединой
+float back = length(vec2((av-0.42)/0.36, (fract(at0.y/2.7 + 0.5*step(0.0,at0.x))-0.5)*2.7/0.86)) + wob;
+float sideD = length(vec2((av-1.5)/0.27, (fract(at0.y/2.7 + 0.27)-0.5)*2.7/0.62)) + 0.6*wob;
+gTone = mix(0.7+0.6*grain, 0.68+0.64*own, bodyK);
+vec3 olive = mix(vec3(0.050,0.052,0.016), vec3(0.085,0.075,0.022), smoothstep(0.5,1.7,av));
+vec3 coat = mix(olive, vec3(0.0035,0.0036,0.003), smoothstep(1.06,0.92,back)*bodyK);
+coat = mix(coat, vec3(0.004), smoothstep(1.1,0.9,sideD)*bodyK); coat = mix(coat, vec3(0.24,0.17,0.035), smoothstep(0.62,0.42,sideD)*bodyK);
+coat = mix(coat, mix(vec3(0.17,0.14,0.055), vec3(0.01), step(0.72, h21(floor(vec2(vSkin.x*2.2, vSkin.y/0.62))))), 0.85*gBelly*bodyK);
+// голова: тёмная полоса от глаза к шее и рыжая кайма над ней
+float hd = (1.0-bodyK)*smoothstep(1.5,2.1,vSkin.y), ah = abs(vSkin.x);
+coat = mix(coat, vec3(0.20,0.085,0.018), 0.8*hd*smoothstep(0.78,0.86,ah)*smoothstep(1.12,1.02,ah));
+coat = mix(coat, vec3(0.003), hd*smoothstep(1.04,1.12,ah)*smoothstep(1.5,1.4,ah));
 vec3 dark = mix(vec3(0.0012,0.0008,0.0008), coat*gTone*(0.85+0.3*grain), smoothstep(0.02,0.5,gH));
 diffuseColor.rgb = mix(dark, uMetal*mix(vec3(0.16,0.08,0.035), vec3(1.0), smoothstep(0.0,0.5,gH))*(0.9+0.1*own), gGold);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.4 + 0.2*grain + 0.1*own, mix(0.5, 0.22, smoothstep(0.1,0.6,gH)) - 0.1*gPlain + 0.05*own, gGold);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.3 + 0.16*grain + 0.08*own, mix(0.5, 0.22, smoothstep(0.1,0.6,gH)) - 0.1*gPlain + 0.05*own, gGold);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gGold;')
       .replace('#include <normal_fragment_maps>', 'vec3 T = normalize(vTan - normal*dot(vTan,normal)); normal = normalize(T*gN.x + cross(T,normal)*gN.y + normal*gN.z);')
       .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normal;')
@@ -181,7 +190,7 @@ diffuseColor.rgb = uIris*lum*0.55; vec3 glow = (uIris + 0.12*lum)*lum*lum*uGlow*
     return { g, off: new V3(x - side * 0.1, y + 0.02, 0), q: new Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, out)) }
   })
   // раздвоенный язык: высовывается, дрожит и прячется
-  const tongue = new THREE.Group(), tMat = new THREE.MeshPhysicalMaterial({ color: '#4a0a12', roughness: 0.28, clearcoat: 0.6 })
+  const tongue = new THREE.Group(), tMat = new THREE.MeshPhysicalMaterial({ color: '#15101a', roughness: 0.28, clearcoat: 0.6 })
   for (const x of [-1, 1]) tongue.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0.7], [0, 0, -0.6], [0.02, 0.03, -1.3], [0.2, 0.1, -1.8], [0.42, 0.2, -2.25]].map(([a, b, c]) => new V3(a * x + 0.018 * x, b, c))), 40, 0.045, 8), tMat))
   const group = new THREE.Group(); group.add(mesh, tongue, ...eyes.map((e) => e.g))
 

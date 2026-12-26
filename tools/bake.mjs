@@ -30,8 +30,8 @@ const save = (name, w, h, H, du, dv, wrapV) => {
       if (Math.abs(z) >= 1) continue
       const half = 0.98 * Math.pow(1 - Math.pow(Math.abs(z), z > 0 ? 1.7 : 2.6), 0.8), e = (half - dx)
       if (e <= 0) continue
-      const lift = z * 0.5 + 0.5, keel = Math.exp(-((dx / 0.085) ** 2)) * smooth(-0.8, -0.2, z) * smooth(1, 0.7, z)
-      best = Math.max(best, smooth(0, 0.2, e) * (0.2 + 0.42 * lift + 0.16 * (1 - dx * dx)) + 0.2 * keel)
+      const lift = z * 0.5 + 0.5
+      best = Math.max(best, smooth(0, 0.2, e) * (0.2 + 0.42 * lift + 0.16 * (1 - dx * dx)))
     }
     H[y * n + x] = best
   }
@@ -46,14 +46,14 @@ const save = (name, w, h, H, du, dv, wrapV) => {
   const P = (a, s) => { const [x, y] = headPoint(a, s); return [x, y, s] }
   const size = (a, s) => {
     const back = smooth(2.2, 5, s)
-    return (0.2 + 0.05 * smooth(0, 1.6, s)) * (1 - back) + 0.36 * back
+    return (0.32 + 0.06 * smooth(0, 1.2, s)) * (1 - back) + 0.24 * back
   }
   const seeds = []
   const add = (a, s, r) => { const p = P(a, s); seeds.push({ p, r }); if (a > 1e-3 && a < Math.PI - 1e-3) seeds.push({ p: [-p[0], p[1], p[2]], r }) }
   // губные щитки ровными рядами
   for (let s = 0.14; s < 3.5; s += 0.33) { add(mouthAngle(s) - 0.2, s, 0.27); add(mouthAngle(s + 0.16) + 0.2, s + 0.16, 0.27) }
   // крупные щитки над глазами и по центру лба
-  add(0.62, 1.55, 0.5); add(0.6, 2.12, 0.46)
+  add(0.5, 1.6, 0.46); add(0.3, 0.8, 0.42); add(0.26, 1.35, 0.42); add(0.24, 2.05, 0.44)
   for (let k = 0; k < 60000; k++) {
     const a = rnd() < 0.08 ? 0 : rnd() * Math.PI, s = rnd() * (HEAD + 0.6), r = size(a, s), p = P(a, Math.min(s, HEAD)); p[2] = s
     if (a > 0 && Math.abs(p[0]) < r * 0.5) continue
@@ -77,9 +77,8 @@ const save = (name, w, h, H, du, dv, wrapV) => {
         if (d < f1) { f2 = f1; f1 = d; c = q } else if (d < f2) f2 = d
       }
       const e = f2 - f1, dz = (s - c.p[2]) / c.r
-      // у гадюк голова в мелких килеватых чешуйках, задний край каждой приподнят
-      const side = Math.hypot(p[0] - c.p[0], p[1] - c.p[1]) / c.r, keel = Math.exp(-((side / 0.09) ** 2)) * smooth(1.6, 3, s) * smooth(0, 0.35, e)
-      let v = smooth(0, 0.34, e) * (0.42 + 0.26 * smooth(-0.6, 0.6, dz)) + 0.16 * smooth(0.1, 0.9, e) + 0.16 * keel
+      // у анаконды морда в крупных гладких щитках, к шее они мельчают
+      let v = smooth(0, 0.34, e) * (0.42 + 0.26 * smooth(-0.6, 0.6, dz)) + 0.16 * smooth(0.1, 0.9, e)
       const de = Math.hypot(Math.abs(p[0]) - eye[0], p[1] - eye[1], p[2] - eye[2])
       v = v * smooth(0.3, 0.46, de) + 0.5 * (1 - smooth(0.3, 0.46, de))
       H[y * w + x] = v; if (x > 0 && x < w / 2) H[y * w + (w - x)] = v

@@ -2,7 +2,7 @@
 import assert from 'node:assert'
 import { POSES } from '../src/snake.js'
 import { headPoint, LEN, HEAD } from '../src/shape.js'
-import { forms, gems, metals, snakes } from '../src/data.js'
+import { forms, gems, metals, snakes, price } from '../src/data.js'
 import fs from 'node:fs'
 for (const [name, p] of Object.entries(POSES)) {
   let len = 0
@@ -17,4 +17,5 @@ const scene = fs.readFileSync(new URL('../src/scene.js', import.meta.url), 'utf8
 for (const f of forms) assert(POSES[f.id], `нет позы ${f.id}`)
 for (const x of [...gems, ...metals]) assert(scene.includes(` ${x.id}: '#`), `нет цвета ${x.id} в scene.js`)
 for (const f of ['head.jpg', 'body.png', 'skin.jpg', 'skin-n.jpg', ...snakes.map((x) => x.img)]) assert(fs.existsSync(new URL('../public/' + f, import.meta.url)), `нет файла ${f}`)
+assert.notEqual(price('cuff', 'emerald'), price('cuff', 'ruby')); for (const f of forms) assert(/^\d[\d\s]+ сум$/.test(price(f.id, 'diamond')), `цена ${f.id}`)
 console.log('Всё в порядке')

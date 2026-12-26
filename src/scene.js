@@ -23,7 +23,7 @@ export const CAM = {
   side: key([12.5, 2.4, 11], [2, -0.4, 0.6]),
   sideTall: key([12.5, 2.4, 11], [0.6, -1.6, 3.4]),
   macro: around([-0.72, 0.68, 0.12], 26, [H.x + 1.5, H.y - 0.3, H.z - 1.5], -40),
-  wrist: around([-0.62, 0.78, 0.2], 142, [0, -1, -6], -58),
+  wrist: around([-0.62, 0.78, 0.2], 150, [0, -1, -4], -58),
   wave: key([0, 5, 88], [0, 0, 0]),
   shop: key([-4, 5, 52], [0, 0, 0]),
   stone: key([H.x - 6, H.y - 5, H.z + 13], [H.x + 0.9, H.y + 0.1, H.z]),
@@ -60,16 +60,33 @@ export function noisy(mat, color, bump) {
   return mat
 }
 
-function sleeve() {
-  // шёлковый рукав: труба вокруг предплечья со складками
-  const g = new THREE.CylinderGeometry(1, 1, 1, 220, 160, true), p = g.attributes.position
+// рукав: труба вокруг предплечья, край подвёрнут внутрь, складки идут от локтя
+function sleeve(start, rx, rz, fold) {
+  const g = new THREE.CylinderGeometry(1, 1, 1, 200, 140, true), p = g.attributes.position
   for (let i = 0; i < p.count; i++) {
     const a = Math.atan2(p.getZ(i), p.getX(i)), t = 0.5 - p.getY(i)
-    const fold = 0.075 * Math.sin(a * 5 + t * 9 + 1.6 * Math.sin(a * 2 + t * 5)) + 0.06 * Math.sin(a * 3 - t * 13 + 2 * Math.sin(a + t * 3)) + 0.03 * Math.sin(a * 9 + t * 16 + 1.8 * Math.sin(t * 14 + a)) + 0.012 * Math.sin(a * 17 - t * 22 + 2 * Math.sin(a * 3))
-    const r = (1.12 + 0.42 * Math.sqrt(t) + fold * (0.5 + 1.2 * t)) * (1 - 0.13 * smooth(0.035, 0, t))
-    p.setXYZ(i, Math.cos(a) * r * 12.4, 20 + t * 78 + 2.4 * Math.sin(a + 0.7) + 1.4 * Math.sin(a * 3), Math.sin(a) * r * 11)
+    const f = 0.05 * Math.sin(a * 2 + t * 11 + 1.2 * Math.sin(a + t * 5)) + 0.035 * Math.sin(a * 3 - t * 17 + 2 * Math.sin(a + t * 3)) + 0.012 * Math.sin(a * 7 + t * 24)
+    const r = (1 + 0.42 * t + f * fold * smooth(0.02, 0.3, t)) * (1 - 0.1 * smooth(0.016, 0, t))
+    p.setXYZ(i, Math.cos(a) * r * rx, start + t * 90 + 0.7 * Math.sin(a + 0.7), Math.sin(a) * r * rz)
   }
   g.computeVertexNormals()
+  return g
+}
+
+// короткие волоски на предплечье: сажаем на случайные треугольники руки
+function armHair(src, count) {
+  const P = src.attributes.position, N = src.attributes.normal, I = src.index, pos = [], nor = []
+  let seed = 5; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  const o = new V3(), n = new V3(), d = new V3(), s = new V3()
+  for (let k = 0, tries = 0; k < count && tries < count * 40; tries++) {
+    const v = I.getX(Math.floor(rnd() * I.count)); o.fromBufferAttribute(P, v); n.fromBufferAttribute(N, v)
+    if (o.y > 0.012 * rnd() - 0.004 || n.z < 0.7 * rnd() - 0.35) continue
+    k++; o.x += (rnd() - 0.5) * 0.003; o.y += (rnd() - 0.5) * 0.003
+    d.set(-0.55 - 0.4 * rnd(), 0.8, 0).addScaledVector(n, -d.dot(n)).normalize(); s.crossVectors(d, n).normalize()   // растут к кисти и чуть вбок
+    const L = 0.004 + 0.005 * rnd(), w = 0.00004, c = [0, 0.5, 1].map((t) => o.clone().addScaledVector(d, L * t).addScaledVector(n, L * (0.42 * t - 0.3 * t * t) - 0.0003)), e = c.map((q, j) => [q.clone().addScaledVector(s, w * (1 - 0.45 * j)), q.clone().addScaledVector(s, -w * (1 - 0.45 * j))])
+    for (const [q, r] of [[0, 1], [1, 2]]) for (const x of [e[q][0], e[q][1], e[r][0], e[r][0], e[q][1], e[r][1]]) { pos.push(x.x, x.y, x.z); nor.push(n.x, n.y, n.z) }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
   return g
 }
 
@@ -79,7 +96,7 @@ export async function createStage(canvas, onLost) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   let dpr = Math.min(devicePixelRatio, small ? 1.75 : 2)
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap
-  const scene = new THREE.Scene(), fog = scene.fog = new THREE.Fog('#560713', 20, 60), cam = new THREE.PerspectiveCamera(28, 1, 1, 400)
+  const scene = new THREE.Scene(), fog = scene.fog = new THREE.Fog('#0b2c1e', 20, 60), cam = new THREE.PerspectiveCamera(28, 1, 1, 400)
   const L = new THREE.TextureLoader(), base = import.meta.env.BASE_URL
   const [head, body, skinMap, skinN, hand] = await Promise.all([...['head.jpg', 'body.png', 'skin.jpg', 'skin-n.jpg'].map((f) => L.loadAsync(base + f)), new GLTFLoader().parseAsync(Uint8Array.from(atob(handData.split(',')[1]), (c) => c.charCodeAt(0)).buffer, '')])
   for (const t of [head, body]) { t.flipY = false; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping }
@@ -87,13 +104,13 @@ export async function createStage(canvas, onLost) {
   spin.add(snake.group); scene.add(spin)
   const envs = await studioEnvs(renderer, 12, 128)
 
-  const sun = new THREE.DirectionalLight('#fff', 2), rim = new THREE.DirectionalLight('#ff1420', 6)
+  const sun = new THREE.DirectionalLight('#fff', 2), rim = new THREE.DirectionalLight('#ffb84d', 6)
   sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.blurSamples = 12; sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.12
   Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 170 }); scene.add(sun, sun.target, rim)
 
   // рука: цвет и рельеф кожи запечены в tools/hand.py
   skinMap.colorSpace = THREE.SRGBColorSpace; for (const t of [skinMap, skinN]) { t.flipY = false; t.anisotropy = 8 }
-  const skin = new THREE.MeshPhysicalMaterial({ map: skinMap, normalMap: skinN, normalMapType: THREE.ObjectSpaceNormalMap, color: '#e3c6b2', roughness: 0.5, sheen: 0.22, sheenColor: '#ffb79c', sheenRoughness: 0.5, specularIntensity: 0.6 })
+  const skin = new THREE.MeshPhysicalMaterial({ map: skinMap, normalMap: skinN, normalMapType: THREE.ObjectSpaceNormalMap, color: '#dcc0ac', roughness: 0.5, sheen: 0.22, sheenColor: '#ffb79c', sheenRoughness: 0.5, specularIntensity: 0.6 })
   skin.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 color; varying float vNail; varying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNail = color.r; vO = position;')
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vNail; varying vec3 vO;\n' + noise)
@@ -109,13 +126,15 @@ export async function createStage(canvas, onLost) {
   }
   const arm = new THREE.Group(), hm = hand.scene.getObjectByProperty('isMesh', true)
   hm.material = skin; hm.castShadow = hm.receiveShadow = true
-  const holder = new THREE.Group(); holder.scale.setScalar(325); holder.add(hm); hm.position.set(0.0032, 0.024, 0.002)
+  const holder = new THREE.Group(); holder.scale.setScalar(276); holder.add(hm); hm.position.set(0.0039, 0.026, 0.001)
   holder.rotation.x = -Math.PI / 2; arm.add(holder)
-  const silk = new THREE.MeshPhysicalMaterial({ color: '#6a0513', roughness: 0.38, specularIntensity: 1, specularColor: '#ff7480', sheen: 0.45, sheenColor: '#e01c34', sheenRoughness: 0.35, side: THREE.DoubleSide })
-  const sl = new THREE.Mesh(sleeve(), silk); sl.rotation.x = Math.PI / 2; sl.castShadow = sl.receiveShadow = true; arm.add(sl)
+  const hair = new THREE.Mesh(armHair(hm.geometry, small ? 1100 : 2000), new THREE.MeshStandardMaterial({ color: '#20130c', roughness: 0.6, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })); hm.add(hair)
+  const shirt = noisy(new THREE.MeshStandardMaterial({ color: '#e9e8e2', roughness: 0.85, side: THREE.DoubleSide }), 'diffuseColor.rgb *= 0.94 + 0.06*nn(vO*2.0);', '0.012*sin(atan(vO.z,vO.x)*420.0)*sin(vO.y*38.0)')
+  const wool = noisy(new THREE.MeshPhysicalMaterial({ color: '#14181b', roughness: 0.92, sheen: 0.5, sheenColor: '#5d6a70', sheenRoughness: 0.6, side: THREE.DoubleSide }), 'diffuseColor.rgb *= 0.72 + 0.5*nn(vO*vec3(9.0,5.0,9.0)) + 0.25*step(0.0,sin(atan(vO.z,vO.x)*150.0+vO.y*9.0));', '0.03*sin(atan(vO.z,vO.x)*150.0+vO.y*9.0) + 0.05*nn(vO*6.0)')
+  for (const [m, ...q] of [[shirt, 21.5, 10.3, 9.6, 0.35], [wool, 27, 11.9, 11.2, 1]]) { const t = new THREE.Mesh(sleeve(...q), m); t.rotation.x = Math.PI / 2; t.castShadow = t.receiveShadow = true; arm.add(t) }
   arm.rotation.z = 0.62; scene.add(arm)
 
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.ShadowMaterial({ color: '#4a1c10', opacity: 0 })); wall.receiveShadow = true; scene.add(wall)
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.ShadowMaterial({ color: '#1c2a1c', opacity: 0 })); wall.receiveShadow = true; scene.add(wall)
 
   // всё, что меняет прокрутка и кнопки, лежит в одном объекте
   const st = { t: 0, intro: 0, m: 0, gold: 0, env: 0, arm: 0, shift: 0, shiftY: 0, shadow: 0, live: 1, fog: 1, polish: 0, rim: 6, sun: 1.6 }
@@ -178,7 +197,7 @@ export async function createStage(canvas, onLost) {
     shot: () => new Promise((done) => {
       const { shift, shiftY } = st; st.shift = st.shiftY = 0; frame(last)
       const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height
-      const x = c.getContext('2d'); x.fillStyle = '#f7eee8'; x.fillRect(0, 0, c.width, c.height); x.drawImage(canvas, 0, 0)
+      const x = c.getContext('2d'); x.fillStyle = '#f1f1e6'; x.fillRect(0, 0, c.width, c.height); x.drawImage(canvas, 0, 0)
       Object.assign(st, { shift, shiftY }); c.toBlob(done, 'image/png')
     }),
     setVisible: (v) => { visible = v },

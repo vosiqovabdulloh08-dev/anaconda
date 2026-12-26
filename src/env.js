@@ -8,16 +8,16 @@ export async function studioEnvs(renderer, steps = 7, size = 256) {
   const parts = [
     [panel(14, 5, [-3, 15, 5]), [9, 8.4, 8], [9, 8.6, 8]],
     [panel(3, 16, [-15, 4, 6]), [4.5, 4, 3.8], [6, 5.6, 5]],
-    [panel(2, 14, [15, 2, 4]), [2.6, 0.12, 0.1], [4, 3.6, 3]],
-    [panel(9, 5, [8, 5, -14]), [3.4, 0.16, 0.12], [2.4, 2.1, 1.8]],
+    [panel(2, 14, [15, 2, 4]), [1.9, 1.5, 0.5], [4, 3.6, 3]],
+    [panel(9, 5, [8, 5, -14]), [2.6, 1.7, 0.5], [2.4, 2.1, 1.8]],
     [panel(9, 3, [3, -3, 16]), [0.35, 0.3, 0.3], [0.9, 0.75, 0.6]],
-    [panel(5, 9, [-13, -1, -9]), [2.2, 0.08, 0.08], [0.05, 0.03, 0.02]],
+    [panel(5, 9, [-13, -1, -9]), [0.25, 1.3, 0.75], [0.05, 0.03, 0.02]],
   ]
   const out = []
   for (let i = 0; i < steps; i++) {
     const k = i / (steps - 1)
     for (const [c, a, b] of parts) c.setRGB(...a.map((x, j) => x + (b[j] - x) * k))
-    room.material.uniforms.a.value.setRGB(0.012 + 0.1 * k, 0.002 + 0.075 * k, 0.003 + 0.055 * k); room.material.uniforms.b.value.setRGB(0.05 + 0.75 * k, 0.004 + 0.74 * k, 0.006 + 0.7 * k)
+    room.material.uniforms.a.value.setRGB(0.002 + 0.11 * k, 0.012 + 0.09 * k, 0.008 + 0.065 * k); room.material.uniforms.b.value.setRGB(0.008 + 0.78 * k, 0.05 + 0.73 * k, 0.034 + 0.68 * k)
     out.push(pm.fromScene(s, 0.015, 0.1, 100, { size }).texture)
     await new Promise((r) => setTimeout(r, 16))   // по одной за кадр: всё сразу может подвесить слабую видеокарту
   }

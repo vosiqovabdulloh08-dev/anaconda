@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import Lenis from 'lenis'
 import { createStage } from './scene.js'
-import { metals, gems, forms, snakes, steps } from './data.js'
+import { metals, gems, forms, price, snakes, steps } from './data.js'
 import GlareHover from './GlareHover.jsx'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
@@ -70,7 +70,7 @@ export default function App() {
       .fromTo('.wrist-ui', { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 4.9).to('.wrist-ui', { autoAlpha: 0, duration: 0.35 }, 5.95)
     // 6–9.5: рука уходит, змея распрямляется, фон светлеет, змея сворачивается в украшение
       .to(st, { arm: 0, duration: 1.4, ease: 'sine.in' }, 5.95).to(st, { m: 2, duration: 1.8 }, 6.1).to(st, { shift: 0, shiftY: 0, duration: 1.3 }, 6.1)
-      .fromTo('.ivory', { '--p': '-40%' }, { '--p': '110%', duration: 1.8 }, 6.6).to(st, { env: 1, rim: 0, sun: 2.2, duration: 1.8 }, 6.5).to('.top', { '--ink': '#24070b', duration: 0.5 }, 7.6)
+      .fromTo('.ivory', { '--p': '-40%' }, { '--p': '110%', duration: 1.8 }, 6.6).to(st, { env: 1, rim: 0, sun: 2.2, duration: 1.8 }, 6.5).to('.top', { '--ink': '#0b1a13', duration: 0.5 }, 7.6)
       .to(st, { m: 3, duration: 1.7 }, 7.9).to(st, { polish: 1, duration: 0.8 }, 8.7).to(st, { shadow: 1, duration: 0.8 }, 8.9)
       .to(st, wide ? { shift: innerWidth / innerHeight < 1.5 ? 0.18 : 0.14, duration: 1.4 } : { shiftY: 0.2, duration: 1.4 }, 8.2)
       .fromTo('.shop-ui', { autoAlpha: 0, x: wide ? 40 : 0, y: wide ? 0 : 40 }, { autoAlpha: 1, x: 0, y: 0, duration: 0.5, ease: 'power2.out' }, 9.2)
@@ -106,20 +106,20 @@ export default function App() {
 
   const pickForm = (id) => { setForm(id); look({}, 'front') }
   const save = async () => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(await stage.current.shot()); a.download = `gyurza-${form}-${metal}-${gem}.png`
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await stage.current.shot()); a.download = `anaconda-${form}-${metal}-${gem}.png`
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
 
   return <div ref={root} className={ready ? 'ready' : ''}>
     <div className="bg red" /><div className="bg ivory" />
-    <h1 className="hero-title" aria-label="Гюрза">{[...'ГЮРЗА'].map((c, i) => <i key={i} aria-hidden="true"><span>{c}</span></i>)}</h1>
+    <h1 className="hero-title" aria-label="Анаконда">{[...'АНАКОНДА'].map((c, i) => <i key={i} aria-hidden="true"><span>{c}</span></i>)}</h1>
     <canvas ref={canvas} aria-hidden="true" />
     {!ready && <p className="loading" role="status">{fail ? 'Видеокарта не справилась с 3D. Закройте тяжёлые программы и обновите страницу. Если не помогло, включите аппаратное ускорение в настройках браузера.' : 'Змея просыпается…'}</p>}
 
     <div className="page">
       <header className="top">
-        <button className="logo" onClick={() => goto('top')}>Гюрза</button>
-        <nav aria-label="Разделы"><button onClick={() => goto('shop')}>Мастерская</button><button onClick={() => goto('snakes')}>Три змеи</button><button onClick={() => goto('how')}>Как сделано</button></nav>
+        <button className="logo" onClick={() => goto('top')}>Анаконда</button>
+        <nav aria-label="Разделы"><button onClick={() => goto('shop')}>Мастерская</button><button onClick={() => goto('snakes')}>Три гиганта</button><button onClick={() => goto('how')}>Как сделано</button></nav>
       </header>
 
       <main>
@@ -131,12 +131,12 @@ export default function App() {
               <button className="btn light" onClick={() => goto('shop')}>В мастерскую</button>
             </div>
             <div className="wrist-ui">
-              <h2>Обвила и замерла</h2><p>Это не видео. Браузер рисует змею и руку заново десятки раз в секунду, поэтому прокрутку можно остановить в любом месте.</p>
+              <h2>Браслет «Анаконда»</h2><p>Мужской, из жёлтого золота. Обвивает запястье и держится без застёжки.</p><p className="price"><b>{price('cuff', gem)}</b> Цена вымышленная</p>
             </div>
             <div className="shop-ui" id="shop">
               <div className="pad" role="img" tabIndex="0" aria-label="Золотая змея в 3D. Вращайте мышью, пальцем или стрелками влево и вправо" onPointerDown={grab} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop} onKeyDown={keys} />
               <div className="config">
-                <h2>Мастерская</h2>
+                <h2>Мастерская</h2><p className="price" aria-live="polite"><b>{price(form, gem)}</b> Цена вымышленная</p>
                 <Pick cls="form" label="Форма" name="Змея перевьётся сама" value={form} list={forms} onPick={pickForm} render={(f) => f.name} />
                 <Pick cls="metal" label="Металл" name={find(metals, metal).name} value={metal} list={metals} onPick={setMetal} render={(m) => <span style={{ background: m.css }} />} />
                 <Pick cls="gem" label="Глаза" name={find(gems, gem).name} value={gem} list={gems} onPick={setGem} render={(g) => <Gem id={g.id} />} />
@@ -153,13 +153,13 @@ export default function App() {
         </section>
 
         <section className="collection">
-          <div className="col-head" id="snakes"><h2>Три змеи Узбекистана</h2><p>Все три ядовиты. Встретил такую в горах или песках: остановись и дай ей уйти.</p></div>
+          <div className="col-head" id="snakes"><h2>Три гиганта</h2><p>Самая тяжёлая, самая длинная и самая длинная из ядовитых.</p></div>
           <div className="cards">{snakes.map((p) => <article key={p.id} className={'card ' + p.id}>
             <GlareHover width="100%" height="auto" borderRadius="0" glareOpacity={0.35} glareAngle={-55} glareSize={38} transitionDuration={1100}><img src={p.img} alt={p.alt} loading="lazy" width="1200" height="1500" /></GlareHover>
             <h3>{p.name}</h3><p className="latin" lang="la">{p.latin}</p><p>{p.text}</p>
           </article>)}</div>
           <div className="how" id="how"><h2>Как это сделано</h2><dl>{steps.map((x) => <div key={x.name}><dt>{x.name}</dt><dd>{x.text}</dd></div>)}</dl></div>
-          <footer><span className="logo">Гюрза</span><p>Учебный проект Абдуллоха. Three.js, GSAP, Lenis, React. Рука собрана из MakeHuman (CC0).</p><button className="link" onClick={() => goto('top')}>К началу</button></footer>
+          <footer><span className="logo">Анаконда</span><p>Учебный проект Абдуллоха. Украшения и цены придуманы, купить их нельзя. Three.js, GSAP, Lenis, React. Рука собрана из MakeHuman (CC0).</p><button className="link" onClick={() => goto('top')}>К началу</button></footer>
         </section>
       </main>
     </div>

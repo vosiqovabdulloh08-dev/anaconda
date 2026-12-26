@@ -8,10 +8,10 @@ from bl_ext.blender_org.mpfb.services.humanservice import HumanService
 from bl_ext.blender_org.mpfb.services.targetservice import TargetService
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 m = TargetService.get_default_macro_info_dict()
-m.update(gender=0.0, age=0.5, muscle=0.42, weight=0.42, height=0.6, proportions=0.8)
+m.update(gender=1.0, age=0.5, muscle=0.72, weight=0.5, height=0.6, proportions=0.8)
 h = HumanService.create_human(macro_detail_dict=m, mask_helpers=True, detailed_helpers=False, extra_vertex_groups=True, feet_on_ground=True, scale=0.1)
 from bl_ext.blender_org.mpfb.services.targetservice import TargetService as TS
-for n, v in {'l-hand-fingers-length-incr': 0.55, 'l-hand-fingers-diameter-decr': 0.6, 'l-lowerarm-fat-decr': 0.35, 'l-hand-scale-decr': 0.1}.items():
+for n, v in {'l-hand-fingers-length-incr': 0.3, 'l-hand-fingers-diameter-decr': 0.2, 'l-lowerarm-fat-decr': 0.5}.items():
     TS.load_target(h, TS.target_full_path(n), weight=v)
 rig = HumanService.add_builtin_rig(h, "default")
 # Кости MPFB в Blender 5.3 встают криво, поэтому суставы находим по весам вершин и гнём пальцы сами.
@@ -69,7 +69,8 @@ b = set(best); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v not in b], co
 bm.to_mesh(me); bm.free()
 me.materials.clear(); o.modifiers.clear()
 for p in me.polygons: p.use_smooth = True
-print('SIZE', o.dimensions[:], len(me.vertices))
+w = [v.co for v in me.vertices if abs(v.co.y + 0.02) < 0.014]
+print('SIZE', o.dimensions[:], len(me.vertices), 'WRIST', [(round(min(c[k] for c in w), 4), round(max(c[k] for c in w), 4)) for k in (0, 2)])
 
 # --- развёртка: берём родную от MakeHuman и плотно укладываем заново ---
 old = me.uv_layers[0].name; me.uv_layers.new(name='bake'); me.uv_layers.active = me.uv_layers['bake']
@@ -101,11 +102,11 @@ def sculpt(P, Nn):
     surf = lambda q, up: np.array(q) + np.array((0, 0, up))
     mcp = {f: np.array(F[f][0]) for f in F}
     for f in (2, 3, 4, 5):
-        k = {2: 1.0, 3: 1.1, 4: 0.85, 5: 0.8}[f]; c = surf(mcp[f], 0.010)
+        k = {2: 1.0, 3: 1.1, 4: 0.85, 5: 0.8}[f]; c = surf(mcp[f], 0.0125)
         g = G(np.linalg.norm((P - c) * (1, 0.8, 1), axis=1), 0.0085) * top; h += 0.0019 * k * g; red += 0.8 * g
         # сухожилие от запястья к костяшке
-        a = np.array((0.004 - 0.0035 * (f - 2.5), 0.012, mcp[f][2] + 0.013)); d, u = seg(P * (1, 1, 0.35), [a * (1, 1, 0.35), surf(mcp[f], 0.011) * (1, 1, 0.35)])
-        h += 0.0013 * k * G(d, 0.0024) * top * ss(0.02, 0.35, u) * (1 - 0.6 * ss(0.8, 1, u))
+        a = np.array((0.004 - 0.0035 * (f - 2.5), 0.012, mcp[f][2] + 0.0155)); d, u = seg(P * (1, 1, 0.35), [a * (1, 1, 0.35), surf(mcp[f], 0.0135) * (1, 1, 0.35)])
+        h += 0.0016 * k * G(d, 0.0026) * top * ss(0.02, 0.35, u) * (1 - 0.6 * ss(0.8, 1, u))
         h -= 0.0006 * G(d, 0.0075) * top * ss(0.3, 0.6, u)
         # складки кожи на суставах пальца сверху и снизу
         for j, (rows, wide) in ((1, (5, 0.0062)), (2, (4, 0.0042))):
@@ -123,12 +124,12 @@ def sculpt(P, Nn):
     g = G(np.linalg.norm(P - np.array((-0.019, -0.022, 0.014)), axis=1), 0.0105) * ss(-0.1, 0.5, Nn[:, 2]); h += 0.0028 * g; red += 0.25 * g
     # вены: ломаные, слегка изогнутые шумом
     Q = P + 0.0022 * np.stack([noise(P, 120, 71), noise(P, 120, 72), 0 * h], 1); z = 0.3
-    J = lambda i, j, k, y: tuple((mcp[i] * (1 - k) + mcp[j] * k + np.array((0, y, 0.011))) * (1, 1, z))
+    J = lambda i, j, k, y: tuple((mcp[i] * (1 - k) + mcp[j] * k + np.array((0, y, 0.0135))) * (1, 1, z))
     pts = [[J(4, 5, 0.5, 0.002), J(4, 5, 0.3, -0.022), J(3, 4, 0.7, -0.042), (-0.006, 0.010, 0.018 * z), (-0.010, -0.03, 0.016 * z), (-0.004, -0.09, 0.02 * z), (-0.010, -0.2, 0.025 * z)],
            [J(3, 4, 0.5, 0.0), J(3, 4, 0.6, -0.022), J(3, 4, 0.7, -0.042)], [J(2, 3, 0.5, 0.0), J(2, 3, 0.7, -0.026), J(2, 3, 0.35, -0.048), (0.014, 0.004, 0.017 * z), (0.013, -0.05, 0.018 * z), (0.004, -0.11, 0.02 * z), (0.010, -0.2, 0.025 * z)],
-           [J(2, 3, 0.7, -0.026), J(3, 4, 0.6, -0.030)], [(0.013, -0.05, 0.018 * z), (-0.004, -0.09, 0.02 * z)]]
+           [(0.013, -0.05, 0.018 * z), (-0.004, -0.09, 0.02 * z)]]
     for i, p in enumerate(pts):
-        d, u = seg(Q * (1, 1, z), p); g = G(d, 0.0017) * top * ss(0, 0.12, u); h += (0.0006 if i < 4 else 0.0004) * g * ss(-0.16, 0.0, P[:, 1]); vein = np.maximum(vein, G(d, 0.0026) * top * ss(0, 0.12, u))
+        d, u = seg(Q * (1, 1, z), p); g = G(d, 0.0017) * top * ss(0, 0.12, u); h += (0.0010 if i < 3 else 0.0007) * g * ss(-0.16, 0.0, P[:, 1]); vein = np.maximum(vein, G(d, 0.0026) * top * ss(0, 0.12, u))
     h += 0.00025 * noise(P, 210, 5)
     # кончики пальцев розовее
     for f in F:
@@ -175,10 +176,10 @@ def tex(kind, scale, **k):
     return n
 mask = nd('ShaderNodeVertexColor', layer_name='mask'); sep = nd('ShaderNodeSeparateColor'); L(mask.outputs['Color'], sep.inputs[0]); red, vein, crease = sep.outputs; nail = mask.outputs['Alpha']
 import glob
-skin = [p for p in glob.glob(os.path.join(os.environ['APPDATA'], 'Blender Foundation/Blender/5.3/extensions/.user/blender_org/mpfb/data/skins/young_caucasian_female/*diffuse.png'))][0]
+skin = [p for p in glob.glob(os.path.join(os.environ['APPDATA'], 'Blender Foundation/Blender/5.3/extensions/.user/blender_org/mpfb/data/skins/young_caucasian_male/*diffuse.png'))][0]
 im = nd('ShaderNodeTexImage', image=bpy.data.images.load(skin)); uv = nd('ShaderNodeUVMap', uv_map=old); L(uv.outputs[0], im.inputs[0])
 big = tex('ShaderNodeTexNoise', 55).outputs[0]; mid = tex('ShaderNodeTexNoise', 260).outputs[0]; fine = tex('ShaderNodeTexNoise', 1500).outputs[0]
-c = mix(0.45, im.outputs[0], (0.62, 0.36, 0.235))                     # ровный тон кожи поверх родной текстуры
+c = mix(0.45, im.outputs[0], (0.50, 0.275, 0.17))                     # ровный тон кожи поверх родной текстуры
 c = mix(math_('MULTIPLY_ADD', big, 0.9, -0.2), c, (1.0, 0.80, 0.74), 'MULTIPLY')
 c = mix(math_('MULTIPLY_ADD', mid, 0.7, -0.15), c, (1.0, 0.90, 0.84), 'MULTIPLY')
 c = mix(math_('MULTIPLY', fine, 0.16), c, (0.82, 0.72, 0.66), 'MULTIPLY')
@@ -186,7 +187,7 @@ c = mix(math_('MULTIPLY', red, 0.75), c, (1.0, 0.66, 0.58), 'MULTIPLY')
 c = mix(math_('MULTIPLY', vein, 0.42), c, (0.74, 0.86, 0.90), 'MULTIPLY')
 c = mix(math_('MULTIPLY', crease, 0.6), c, (0.66, 0.42, 0.36), 'MULTIPLY')
 fr = tex('ShaderNodeTexVoronoi', 120); spot = math_('MULTIPLY', math_('LESS_THAN', fr.outputs['Distance'], 0.085), math_('GREATER_THAN', big, 0.52)); c = mix(math_('MULTIPLY', spot, 0.35), c, (0.66, 0.46, 0.34), 'MULTIPLY')
-c = mix(nail, c, (0.74, 0.40, 0.33))
+c = mix(nail, c, (0.62, 0.36, 0.28))
 em = nd('ShaderNodeEmission'); L(c, em.inputs[0]); mo = nd('ShaderNodeOutputMaterial'); L(em.outputs[0], mo.inputs[0])
 # мелкий рисунок кожи: ячейки со складочками между ними, на тыльной стороне вытянуты поперёк
 cell = tex('ShaderNodeTexVoronoi', 1050, feature='DISTANCE_TO_EDGE').outputs[0]; cell2 = tex('ShaderNodeTexVoronoi', 480, feature='DISTANCE_TO_EDGE').outputs[0]

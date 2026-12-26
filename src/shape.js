@@ -2,15 +2,15 @@
 // s — расстояние от носа вдоль тела, a — угол вокруг тела (0 = спина, ±π = живот).
 export const HEAD = 6.4      // где голова кончается и начинается тело
 export const LEN = 60        // длина всей змеи
-export const AROUND = 17     // сколько чешуек по кругу
-export const TILE = 0.86     // длина одного повтора чешуи
-export const AMP = 0.075     // высота чешуйки
+export const AROUND = 24     // сколько чешуек по кругу
+export const TILE = 0.62     // длина одного повтора чешуи
+export const AMP = 0.05      // высота чешуйки
 
 const g = (x) => Math.exp(-x * x)
 export const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 const S = [0, 0.35, 0.8, 1.4, 2.1, 2.9, 3.6, 4.3, 5.2, HEAD]
-const W = [0.52, 0.7, 0.86, 1.06, 1.36, 1.68, 1.74, 1.46, 1.06, 1]
+const W = [0.5, 0.67, 0.81, 0.96, 1.12, 1.3, 1.36, 1.24, 1.06, 1]
 const T = [0.36, 0.5, 0.64, 0.82, 0.98, 1.0, 0.96, 0.92, 0.94, 1]
 const B = [0.4, 0.5, 0.58, 0.64, 0.7, 0.78, 0.84, 0.86, 0.94, 1]
 const N = [2.3, 2.5, 2.7, 2.8, 2.8, 2.6, 2.4, 2.2, 2.05, 2]
@@ -24,7 +24,7 @@ function curve(V, s) {
 }
 
 export const mouthAngle = (s) => 1.86 - 0.16 * smooth(2.2, 3.6, s) + 0.1 * smooth(0.8, 0, s)
-export const EYE = { s: 1.72, a: 1.02, r: 0.45 }
+export const EYE = { s: 1.72, a: 0.88, r: 0.36 }
 
 // возвращает [x, y] — точку поверхности относительно позвоночника
 export function headPoint(a, s) {
@@ -33,10 +33,10 @@ export function headPoint(a, s) {
   let r = Math.pow(Math.pow(sn / w, n) + Math.pow(Math.abs(cs) / h, n), -1 / n)
   const f = 1 - smooth(4.6, HEAD, s)
   let d = 0
-  d += 0.25 * g((A - 0.74) / 0.2) * smooth(0.9, 1.55, s) * smooth(3.3, 2.1, s)          // надбровье
-  d += 0.09 * g((A - 0.82) / 0.2) * smooth(0.1, 0.5, s) * smooth(1.8, 1.1, s)            // ребро от глаза к носу
-  d -= 0.2 * g((A - 1.13) / 0.24) * g((s - EYE.s) / 0.42)                                // глазница
-  d -= 0.1 * g((A - 1.3) / 0.22) * g((s - 0.85) / 0.4)                                   // впадина перед глазом
+  d += 0.13 * g((A - EYE.a + 0.26) / 0.2) * smooth(0.9, 1.55, s) * smooth(3.3, 2.1, s)          // надбровье
+  d += 0.09 * g((A - EYE.a + 0.2) / 0.2) * smooth(0.1, 0.5, s) * smooth(1.8, 1.1, s)            // ребро от глаза к носу
+  d -= 0.13 * g((A - EYE.a - 0.1) / 0.24) * g((s - EYE.s) / 0.36)                                // глазница
+  d -= 0.05 * g((A - 1.2) / 0.22) * g((s - 0.85) / 0.4)                                   // впадина перед глазом
   d -= 0.09 * g(A / 0.3) * smooth(1.0, 1.9, s) * smooth(4, 2.6, s)                       // ложбина на лбу
   d += 0.08 * g((A - 1.5) / 0.3) * g((s - 3.2) / 0.8)                                    // щека
   const m = mouthAngle(s)
