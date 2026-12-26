@@ -181,7 +181,7 @@ big = tex('ShaderNodeTexNoise', 55).outputs[0]; mid = tex('ShaderNodeTexNoise', 
 c = mix(0.45, im.outputs[0], (0.62, 0.36, 0.235))                     # ровный тон кожи поверх родной текстуры
 c = mix(math_('MULTIPLY_ADD', big, 0.9, -0.2), c, (1.0, 0.80, 0.74), 'MULTIPLY')
 c = mix(math_('MULTIPLY_ADD', mid, 0.7, -0.15), c, (1.0, 0.90, 0.84), 'MULTIPLY')
-c = mix(math_('MULTIPLY', fine, 0.35), c, (0.82, 0.72, 0.66), 'MULTIPLY')
+c = mix(math_('MULTIPLY', fine, 0.16), c, (0.82, 0.72, 0.66), 'MULTIPLY')
 c = mix(math_('MULTIPLY', red, 0.75), c, (1.0, 0.66, 0.58), 'MULTIPLY')
 c = mix(math_('MULTIPLY', vein, 0.42), c, (0.74, 0.86, 0.90), 'MULTIPLY')
 c = mix(math_('MULTIPLY', crease, 0.6), c, (0.66, 0.42, 0.36), 'MULTIPLY')
@@ -190,7 +190,7 @@ c = mix(nail, c, (0.74, 0.40, 0.33))
 em = nd('ShaderNodeEmission'); L(c, em.inputs[0]); mo = nd('ShaderNodeOutputMaterial'); L(em.outputs[0], mo.inputs[0])
 # мелкий рисунок кожи: ячейки со складочками между ними, на тыльной стороне вытянуты поперёк
 cell = tex('ShaderNodeTexVoronoi', 1050, feature='DISTANCE_TO_EDGE').outputs[0]; cell2 = tex('ShaderNodeTexVoronoi', 480, feature='DISTANCE_TO_EDGE').outputs[0]
-ht = math_('ADD', math_('MULTIPLY', math_('MINIMUM', cell, 0.16), 2.2), math_('ADD', math_('MULTIPLY', math_('MINIMUM', cell2, 0.14), 2.6), math_('MULTIPLY', fine, 0.35)))
+ht = math_('ADD', math_('MULTIPLY', math_('MINIMUM', cell, 0.16), 2.2), math_('ADD', math_('MULTIPLY', math_('MINIMUM', cell2, 0.14), 2.6), math_('MULTIPLY', fine, 0.15)))
 bump = nd('ShaderNodeBump'); bump.inputs['Distance'].default_value = 0.00016; L(math_('MULTIPLY', ht, math_('SUBTRACT', 1.0, nail)), bump.inputs['Height']); bump.inputs['Strength'].default_value = 1
 bs = nd('ShaderNodeBsdfDiffuse'); L(bump.outputs[0], bs.inputs['Normal'])
 hi.data.uv_layers.active = hi.data.uv_layers['bake']; hi.data.uv_layers['bake'].active_render = True

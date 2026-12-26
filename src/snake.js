@@ -223,5 +223,7 @@ diffuseColor.rgb = uIris*lum*0.55; vec3 glow = (uIris + 0.12*lum)*lum*lum*uGlow*
     if (tongue.visible) { tongue.scale.set(1, 1, out); tongue.quaternion.copy(q[0]).multiply(tq.setFromAxisAngle(ax.set(1, 0, 0), 0.35 * Math.sin(time * 21) * smooth(0.15, 0.4, beat))); tongue.position.copy(v.set(0, -0.3, 0.1).applyQuaternion(q[0])).add(p[0]) }
     rimMat.color.set('#050405').lerp(U.uMetal.value, smooth(0.93, 1, U.uGold.value)); rimMat.metalness = smooth(0.93, 1, U.uGold.value)
   }
-  return { group, mesh, U, update, headAt: (out) => out.copy(p[10]) }
+  const full = mesh.geometry; let thin
+  const setWire = (on) => { mat.wireframe = on; mesh.geometry = on ? (thin ??= buildGeometry(24, 170)) : full }   // полная сетка так густа, что линии сливаются
+  return { group, mesh, U, update, setWire }
 }

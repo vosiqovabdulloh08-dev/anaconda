@@ -1,5 +1,7 @@
 // Запекает рельеф чешуи в картинки: R,G — наклон поверхности, B — высота.
 import fs from 'fs'
+import { execFileSync } from 'child_process'
+import { fileURLToPath } from 'url'
 import { PNG } from 'pngjs'
 import { headPoint, HEAD, AMP, AROUND, TILE, mouthAngle, smooth, EYE } from '../src/shape.js'
 
@@ -85,3 +87,6 @@ const save = (name, w, h, H, du, dv, wrapV) => {
   }
   save('head.png', w, h, H, (x, y) => Math.max(0.3, circ[y]) / w, () => HEAD / h, false)
 }
+// голову сжимаем: PNG весит 3,7 МБ (нужен установленный ffmpeg)
+const pub = (f) => fileURLToPath(new URL('../public/' + f, import.meta.url))
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', pub('head.png'), '-pix_fmt', 'yuvj444p', '-q:v', '2', pub('head.jpg')]); fs.unlinkSync(pub('head.png'))

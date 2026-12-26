@@ -65,15 +65,16 @@ export default function App() {
     // 0–2: змея поворачивается и становится золотой
     tl.to('.hero-title', { opacity: 0, scale: 1.12, duration: 0.9 }, 0).to('.hero-ui', { autoAlpha: 0, duration: 0.4 }, 0).to(st, { gold: 1, duration: 1.8 }, 0.45)
     // 2–4: рука въезжает в кадр, змея обвивает запястье
-      .to(st, { m: 1, duration: 1.8 }, 1.8).to(st, { live: 0, rim: 0.7, duration: 1.2 }, 1.9).to(st, { fog: 0, duration: 1.3 }, 1.1).to(st, { env: 0.55, sun: 2.5, duration: 1.8 }, 1.9).to(st, { arm: 1, duration: 1.3, ease: 'power2.out' }, 2.1)
+      .to(st, { m: 1, duration: 1.8 }, 1.8).to(st, { live: 0, rim: 0.7, duration: 1.2 }, 1.9).to(st, { fog: 0, duration: 1.3 }, 1.1).to(st, { env: 0.55, sun: 2.5, duration: 1.8 }, 1.9).to(st, { arm: 1, duration: 1.2, ease: 'power2.out' }, 2.75)
       .to(st, wide ? { shift: -0.09, duration: 1.8 } : { shiftY: 0.12, duration: 1.8 }, 3.5)
       .fromTo('.wrist-ui', { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 4.9).to('.wrist-ui', { autoAlpha: 0, duration: 0.35 }, 5.95)
     // 6–9.5: рука уходит, змея распрямляется, фон светлеет, змея сворачивается в украшение
-      .to(st, { arm: 0, duration: 1.2, ease: 'power2.in' }, 6).to(st, { m: 2, duration: 1.8 }, 6.1).to(st, { shift: 0, shiftY: 0, duration: 1.3 }, 6.1)
+      .to(st, { arm: 0, duration: 1.4, ease: 'sine.in' }, 5.95).to(st, { m: 2, duration: 1.8 }, 6.1).to(st, { shift: 0, shiftY: 0, duration: 1.3 }, 6.1)
       .fromTo('.ivory', { '--p': '-40%' }, { '--p': '110%', duration: 1.8 }, 6.6).to(st, { env: 1, rim: 0, sun: 2.2, duration: 1.8 }, 6.5).to('.top', { '--ink': '#24070b', duration: 0.5 }, 7.6)
       .to(st, { m: 3, duration: 1.7 }, 7.9).to(st, { polish: 1, duration: 0.8 }, 8.7).to(st, { shadow: 1, duration: 0.8 }, 8.9)
-      .to(st, wide ? { shift: 0.14, duration: 1.4 } : { shiftY: 0.2, duration: 1.4 }, 8.2)
+      .to(st, wide ? { shift: innerWidth / innerHeight < 1.5 ? 0.18 : 0.14, duration: 1.4 } : { shiftY: 0.2, duration: 1.4 }, 8.2)
       .fromTo('.shop-ui', { autoAlpha: 0, x: wide ? 40 : 0, y: wide ? 0 : 40 }, { autoAlpha: 1, x: 0, y: 0, duration: 0.5, ease: 'power2.out' }, 9.2)
+    if (import.meta.env.DEV) window.tl = tl
     const cover = (on) => { setVisible(!on); root.current.querySelector('.top').classList.toggle('solid', on) }   // коллекция закрыла змею: рисовать её незачем
     ScrollTrigger.create({ trigger: '.collection', start: 'top top', onEnter: () => cover(true), onLeaveBack: () => cover(false) })
     ScrollTrigger.refresh()

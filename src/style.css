@@ -49,9 +49,9 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; 
 .shop-ui { color: var(--night) }
 .shop-ui::before { content: ''; position: absolute; inset: 0 0 0 58%; background: linear-gradient(90deg, #f7eee800, var(--ivory) 26%) }
 .pad { position: absolute; inset: 70px 34% 90px 0; cursor: grab; touch-action: pan-y } .pad:active { cursor: grabbing } .pad:focus-visible { outline-offset: -8px }
-.config { position: absolute; right: clamp(20px, 5vw, 90px); top: 50%; transform: translateY(-48%); width: min(350px, 34vw) }
+.config { position: absolute; right: clamp(20px, 5vw, 90px); top: 50%; transform: translateY(-48%); width: min(340px, 33vw) }
 .config h2 { font-size: clamp(2.8rem, 4.4vw, 4.4rem) } .config h2 { margin-bottom: 26px }
-.pick { display: grid; grid-template-columns: 92px 1fr; padding: 15px 0; border-top: 1px solid #24070b26 } .pick-label { color: var(--muted) }
+.pick { display: grid; grid-template-columns: 78px 1fr; padding: 15px 0; border-top: 1px solid #24070b26 } .pick-label { color: var(--muted) }
 .pick-row { display: flex; gap: 10px; margin-top: 9px }
 .metal button { width: 40px; height: 40px; border-radius: 50%; padding: 4px; border: 1px solid transparent } .metal span { display: block; height: 100%; border-radius: 50% }
 .gem button { width: 40px; height: 46px; padding: 4px }
@@ -76,7 +76,7 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
   .hero-title { top: 24vh; font-size: 34vw }
   .hero-ui { grid-template-columns: 1fr auto; align-content: end; row-gap: 20px; padding-bottom: 26px } .hero-ui .btn { padding: 15px 16px; white-space: nowrap } .hint { grid-column: 1 / -1; grid-row: 2; text-align: center; padding: 0 } .stones > div { gap: 2px } .stones button { width: 48px; height: 56px }
   .wrist-ui { padding-bottom: 6vh }
-  .pad { inset: 60px 0 370px 0 } .shop-ui::before { inset: auto 0 0; height: 372px; background: linear-gradient(#f7eee800, var(--ivory) 12%) } .views { left: 50%; bottom: 318px; gap: 0 } .views button:nth-last-child(-n+2) { display: none } .views span { display: none } .views button { padding: 0 11px }
+  .pad { inset: 60px 0 416px 0 } .shop-ui::before { inset: auto 0 0; height: 366px; background: linear-gradient(#f7eee800, var(--ivory) 12%) } .views { left: 50%; bottom: 366px; gap: 0 } .views button:nth-last-child(-n+2) { display: none } .views span { display: none } .views button { padding: 0 11px }
   .config { left: 20px; right: 20px; top: auto; bottom: 16px; transform: none; width: auto; display: grid; grid-template-columns: auto 1fr; align-items: baseline } .config h2 { font-size: 2.2rem; margin-bottom: 6px } .config > * { grid-column: 1 / -1 }
   .pick { padding: 7px 0; grid-template-columns: 1fr auto; align-items: center } .pick > div { display: contents } .pick-value { display: none } .pick-row { margin: 0 } .config .pick:first-of-type { margin-top: 8px }
   .config .btn { margin-top: 6px }

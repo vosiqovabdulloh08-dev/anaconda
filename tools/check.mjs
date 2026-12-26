@@ -16,5 +16,5 @@ for (let s = 0.1; s < HEAD; s += 0.3) for (const a of [0.4, 1.1, 2.3]) { const [
 const scene = fs.readFileSync(new URL('../src/scene.js', import.meta.url), 'utf8')
 for (const f of forms) assert(POSES[f.id], `нет позы ${f.id}`)
 for (const x of [...gems, ...metals]) assert(scene.includes(` ${x.id}: '#`), `нет цвета ${x.id} в scene.js`)
-for (const f of ['head.png', 'body.png', 'skin.jpg', 'skin-n.jpg', ...snakes.map((x) => x.img)]) assert(fs.existsSync(new URL('../public/' + f, import.meta.url)), `нет файла ${f}`)
+for (const f of ['head.jpg', 'body.png', 'skin.jpg', 'skin-n.jpg', ...snakes.map((x) => x.img)]) assert(fs.existsSync(new URL('../public/' + f, import.meta.url)), `нет файла ${f}`)
 console.log('Всё в порядке')

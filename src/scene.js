@@ -23,7 +23,7 @@ export const CAM = {
   side: key([12.5, 2.4, 11], [2, -0.4, 0.6]),
   sideTall: key([12.5, 2.4, 11], [0.6, -1.6, 3.4]),
   macro: around([-0.72, 0.68, 0.12], 26, [H.x + 1.5, H.y - 0.3, H.z - 1.5], -40),
-  wrist: around([-0.62, 0.78, 0.2], 132, [0, -1, -4], -58),
+  wrist: around([-0.62, 0.78, 0.2], 142, [0, -1, -6], -58),
   wave: key([0, 5, 88], [0, 0, 0]),
   shop: key([-4, 5, 52], [0, 0, 0]),
   stone: key([H.x - 6, H.y - 5, H.z + 13], [H.x + 0.9, H.y + 0.1, H.z]),
@@ -81,7 +81,7 @@ export async function createStage(canvas, onLost) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap
   const scene = new THREE.Scene(), fog = scene.fog = new THREE.Fog('#560713', 20, 60), cam = new THREE.PerspectiveCamera(28, 1, 1, 400)
   const L = new THREE.TextureLoader(), base = import.meta.env.BASE_URL
-  const [head, body, skinMap, skinN, hand] = await Promise.all([...['head.png', 'body.png', 'skin.jpg', 'skin-n.jpg'].map((f) => L.loadAsync(base + f)), new GLTFLoader().parseAsync(Uint8Array.from(atob(handData.split(',')[1]), (c) => c.charCodeAt(0)).buffer, '')])
+  const [head, body, skinMap, skinN, hand] = await Promise.all([...['head.jpg', 'body.png', 'skin.jpg', 'skin-n.jpg'].map((f) => L.loadAsync(base + f)), new GLTFLoader().parseAsync(Uint8Array.from(atob(handData.split(',')[1]), (c) => c.charCodeAt(0)).buffer, '')])
   for (const t of [head, body]) { t.flipY = false; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping }
   const snake = createSnake({ textures: { head, body }, quality: small ? 0.65 : 1 }), spin = new THREE.Group()
   spin.add(snake.group); scene.add(spin)
@@ -93,13 +93,13 @@ export async function createStage(canvas, onLost) {
 
   // рука: цвет и рельеф кожи запечены в tools/hand.py
   skinMap.colorSpace = THREE.SRGBColorSpace; for (const t of [skinMap, skinN]) { t.flipY = false; t.anisotropy = 8 }
-  const skin = new THREE.MeshPhysicalMaterial({ map: skinMap, normalMap: skinN, normalMapType: THREE.ObjectSpaceNormalMap, color: '#e2bca0', roughness: 0.5, sheen: 0.22, sheenColor: '#ffb79c', sheenRoughness: 0.5, specularIntensity: 0.6 })
+  const skin = new THREE.MeshPhysicalMaterial({ map: skinMap, normalMap: skinN, normalMapType: THREE.ObjectSpaceNormalMap, color: '#e3c6b2', roughness: 0.5, sheen: 0.22, sheenColor: '#ffb79c', sheenRoughness: 0.5, specularIntensity: 0.6 })
   skin.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 color; varying float vNail; varying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNail = color.r; vO = position;')
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vNail; varying vec3 vO;\n' + noise)
       // вблизи добавляем поры: в картинке на них не хватает точек
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { float b = (0.016*nn(vO*2600.0) + 0.02*nn(vO*vec3(1500.,1100.,1500.))) * smoothstep(110.0, 22.0, length(vViewPosition)) * (1.0-vNail); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
+        { float b = (0.010*nn(vO*2600.0) + 0.012*nn(vO*vec3(1500.,1100.,1500.))) * smoothstep(110.0, 22.0, length(vViewPosition)) * (1.0-vNail); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
           normal = normalize(abs(det)*normal - sign(det)*(dFdx(b)*r1 + dFdy(b)*r2)); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.16, smoothstep(0.4, 0.9, vNail));')
       // свет чуть проходит сквозь кожу: у границы тени она теплеет, а не чернеет
@@ -173,7 +173,7 @@ export async function createStage(canvas, onLost) {
   return {
     st, view, snake, renderer, scene, cam, frame, resize, CAM,
     setForm: (name) => { form.next = name; if (form.k === 1) morph() },
-    setWire: (on) => { snake.mesh.material.wireframe = on },
+    setWire: snake.setWire,
     // снимок: фигура по центру на светлом фоне
     shot: () => new Promise((done) => {
       const { shift, shiftY } = st; st.shift = st.shiftY = 0; frame(last)

@@ -6,7 +6,7 @@ import { noisy, METALS, GEMS } from '/src/scene.js'
 const W = 1200, H = 1500, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
 r.setPixelRatio(1); r.setSize(W, H); r.domElement.style.cssText = 'height:100vh;width:auto'; document.body.append(r.domElement)
 r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap
-const L = new THREE.TextureLoader(), t = { head: await L.loadAsync('/head.png'), body: await L.loadAsync('/body.png') }
+const L = new THREE.TextureLoader(), t = { head: await L.loadAsync('/head.jpg'), body: await L.loadAsync('/body.png') }
 for (const k in t) { t[k].flipY = false; t[k].anisotropy = 16; t[k].wrapS = t[k].wrapT = THREE.RepeatWrapping }
 const envs = await studioEnvs(r), sn = createSnake({ textures: t, quality: 1.4 })
 const noise2 = (x, y) => Math.sin(x * 1.3 + 1.9 * Math.sin(y * 0.7)) + 0.6 * Math.sin(y * 1.7 - x * 0.6 + 1.5 * Math.sin(x * 0.9)) + 0.35 * Math.sin(x * 2.9 + y * 1.1 + Math.sin(y * 2.3))
