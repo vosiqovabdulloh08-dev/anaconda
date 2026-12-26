@@ -49,9 +49,6 @@ export const POSES = {
   // распрямилась и плывёт
   wave: pose({ radius: cuffR, up: (t) => new V3(0, 0.75, 1),
     pts: Array.from({ length: 24 }, (_, i) => [i * 2.3 - 26, Math.sin(i * 0.52 + 0.4) * 3.4 * smooth(0, 6, i), Math.cos(i * 0.5) * 1.2]) }),
-  // ручка пакета
-  handle: pose({ radius: cuffR, up: (t, p) => new V3(p.x, p.y + 6, 0.35),
-    pts: [[8.2, -8, 4.5], [8.5, -5, 5], [8.9, -1.4, 4.2], [8.9, 3.6, 0.8], [6.6, 9.4, 0], [2, 12.4, 0], [-2.6, 12.2, 0], [-6.8, 9, 0], [-8.8, 3.6, 0], [-8.9, -1, 0], [-8.6, -6, 0], [-8, -13, 0]] }),
   // кольцо-спираль для коллекции
   coil: pose({ radius: (t) => cuffR(t) * 1.15, up: outward, pts: wrap(4.2, 4.2, 2.3, -8.6, 3.6) }),
   ring: pose({ radius: (t) => 1.5 * cuffR(t), up: outward, pts: wrap(6.8, 6.6, 1.22, -5.2, 3.2) }),
@@ -109,32 +106,44 @@ export function createSnake({ quality = 1, textures }) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_HEAD)
       .replace('#include <beginnormal_vertex>', VERT_NORMAL).replace('#include <begin_vertex>', VERT_POS)
   }
-  const mat = new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.2 })
+  const mat = new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.3, iridescence: 0.5, iridescenceIOR: 1.5, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 420 })
   mat.onBeforeCompile = (sh) => {
     patchVertex(sh)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', /* glsl */`#include <common>
 uniform sampler2D uHeadMap, uBodyMap; uniform vec2 uPolish; uniform float uGold; uniform vec3 uMetal; varying vec2 vSkin; varying vec3 vTan;
-float gPlain, gH, gGold; vec3 gN;
+float gPlain, gH, gGold, gBelly, gTone; vec3 gN;
+vec2 cellOf(vec2 p){ vec2 a = floor(p)+0.5, b = floor(p+0.5); vec2 da = abs(p-a), db = abs(p-b); return da.x+da.y < db.x+db.y ? a : b; }   // центр своей чешуйки
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }`)
       .replace('#include <color_fragment>', /* glsl */`
 gPlain = smoothstep(uPolish.x, uPolish.x+5.0, vSkin.y) * (1.0-smoothstep(uPolish.y-5.0, uPolish.y, vSkin.y));
 { vec3 a = texture2D(uHeadMap, vec2(vSkin.x/6.2831853+0.5, vSkin.y/${HEAD.toFixed(3)})).rgb;
   vec3 b = texture2D(uBodyMap, vec2(vSkin.x/6.2831853*${AROUND}.0, vSkin.y/${TILE})).rgb;
-  b = mix(b, vec3(0.5,0.5,0.8), max(gPlain, 0.85*smoothstep(2.2,2.7,abs(vSkin.x))));
+  b = mix(b, vec3(0.5,0.5,0.8), gPlain);
+  gBelly = smoothstep(2.25, 2.5, abs(vSkin.x))*(1.0-gPlain);   // брюхо: широкие поперечные щитки
+  float pl = fract(vSkin.y/0.62), lip = smoothstep(0.0,0.09,pl)*smoothstep(1.0,0.93,pl);
+  b = mix(b, vec3(0.5, 0.5 - 0.10*lip + 0.32*smoothstep(0.9,0.97,pl)*smoothstep(1.0,0.97,pl), 0.25+0.5*lip), gBelly);
   vec3 t = mix(a, b, smoothstep(${(HEAD - 1.5).toFixed(2)}, ${(HEAD - 0.4).toFixed(2)}, vSkin.y));
   gH = t.b; gN = vec3(t.rg*2.0-1.0, 0.0); gN.z = sqrt(max(0.05, 1.0-dot(gN.xy,gN.xy))); }
 float edge = vSkin.y + (vn(vSkin*vec2(3.2,1.7))-0.5)*5.0 + (1.0-gH)*1.2;
 gGold = smoothstep(-1.2, 1.2, uGold*${(LEN + 8).toFixed(1)} - 4.0 - (${LEN}.0 - edge));
 float grain = vn(vSkin*vec2(26.0,30.0));
-vec3 dark = mix(vec3(0.0015), vec3(0.016,0.014,0.016)*(0.6+0.8*grain), smoothstep(0.05,0.7,gH));
-diffuseColor.rgb = mix(dark, uMetal*mix(vec3(0.16,0.08,0.035), vec3(1.0), smoothstep(0.0,0.62,gH)), gGold);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.34 + 0.22*grain, mix(0.5, 0.2, smoothstep(0.1,0.7,gH)) - 0.1*gPlain, gGold);')
+// рисунок считается один раз на чешуйку, поэтому пятна ступенчатые, как у настоящей гюрзы
+vec2 cid = cellOf(vec2(vSkin.x/6.2831853*${AROUND}.0 + 0.0, vSkin.y/${TILE})), cp = vec2(cid.x*6.2831853/${AROUND}.0, cid.y*${TILE});
+float own = h21(cid*1.37+3.1), bodyK = smoothstep(4.6, 6.6, vSkin.y);
+vec2 at0 = mix(vSkin, cp, bodyK);
+float saddle = smoothstep(-0.15, 0.45, sin(at0.y*0.98 + 1.3*sign(at0.x)*smoothstep(0.1,0.5,abs(at0.x)) + 1.5*vn(at0*vec2(0.9,0.35))) - 0.75*smoothstep(0.7,1.7,abs(at0.x)));
+gTone = mix(0.55+0.9*grain, 0.55+0.9*own, bodyK);
+vec3 coat = mix(vec3(0.026,0.02,0.018), vec3(0.003,0.0026,0.0035), saddle);
+coat = mix(coat, vec3(0.075,0.058,0.05), 0.8*gBelly);
+vec3 dark = mix(vec3(0.0012,0.0008,0.0008), coat*gTone*(0.85+0.3*grain), smoothstep(0.02,0.5,gH));
+diffuseColor.rgb = mix(dark, uMetal*mix(vec3(0.16,0.08,0.035), vec3(1.0), smoothstep(0.0,0.5,gH))*(0.9+0.1*own), gGold);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.4 + 0.2*grain + 0.1*own, mix(0.5, 0.22, smoothstep(0.1,0.6,gH)) - 0.1*gPlain + 0.05*own, gGold);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gGold;')
       .replace('#include <normal_fragment_maps>', 'vec3 T = normalize(vTan - normal*dot(vTan,normal)); normal = normalize(T*gN.x + cross(T,normal)*gN.y + normal*gN.z);')
       .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normal;')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= 1.0-gGold;')
-      .replace('#include <aomap_fragment>', `float occ = mix(0.12, 1.0, smoothstep(0.0,0.55,gH));
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= 1.0-gGold; material.iridescence *= 1.0-gGold;')
+      .replace('#include <aomap_fragment>', `float occ = mix(0.1, 1.0, smoothstep(0.0,0.5,gH));
 reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= occ; reflectedLight.directSpecular *= mix(0.4,1.0,occ); clearcoatSpecularIndirect *= occ; clearcoatSpecularDirect *= occ;`)
   }
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depth.onBeforeCompile = (sh) => {
@@ -171,7 +180,10 @@ diffuseColor.rgb = uIris*lum*0.55; vec3 glow = (uIris + 0.12*lum)*lum*lum*uGlow*
     const X = new V3().crossVectors(new V3(0, 1, 0), out).normalize(), Y = new V3().crossVectors(out, X)
     return { g, off: new V3(x - side * 0.1, y + 0.02, 0), q: new Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, out)) }
   })
-  const group = new THREE.Group(); group.add(mesh, ...eyes.map((e) => e.g))
+  // раздвоенный язык: высовывается, дрожит и прячется
+  const tongue = new THREE.Group(), tMat = new THREE.MeshPhysicalMaterial({ color: '#4a0a12', roughness: 0.28, clearcoat: 0.6 })
+  for (const x of [-1, 1]) tongue.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0.7], [0, 0, -0.6], [0.02, 0.03, -1.3], [0.2, 0.1, -1.8], [0.42, 0.2, -2.25]].map(([a, b, c]) => new V3(a * x + 0.018 * x, b, c))), 40, 0.045, 8), tMat))
+  const group = new THREE.Group(); group.add(mesh, tongue, ...eyes.map((e) => e.g))
 
   // ---------- движение ----------
   const q = Array.from({ length: N }, () => new Q()), p = Array.from({ length: N }, () => new V3())
@@ -206,6 +218,9 @@ diffuseColor.rgb = uIris*lum*0.55; vec3 glow = (uIris + 0.12*lum)*lum*lum*uGlow*
     const i0 = Math.floor(eyeI)
     for (const o of eyes) { o.g.position.copy(o.off).applyQuaternion(q[i0]).add(v.copy(p[i0]).lerp(p[i0 + 1], eyeI - i0)); o.g.quaternion.copy(q[i0]).multiply(o.q) }
     U.uTime.value = time
+    const beat = time % 4.6, out = smooth(0, 0.22, beat) * smooth(1.25, 0.95, beat) * alive * (1 - smooth(0, 0.35, U.uGold.value))
+    tongue.visible = out > 0.02
+    if (tongue.visible) { tongue.scale.set(1, 1, out); tongue.quaternion.copy(q[0]).multiply(tq.setFromAxisAngle(ax.set(1, 0, 0), 0.35 * Math.sin(time * 21) * smooth(0.15, 0.4, beat))); tongue.position.copy(v.set(0, -0.3, 0.1).applyQuaternion(q[0])).add(p[0]) }
     rimMat.color.set('#050405').lerp(U.uMetal.value, smooth(0.93, 1, U.uGold.value)); rimMat.metalness = smooth(0.93, 1, U.uGold.value)
   }
   return { group, mesh, U, update, headAt: (out) => out.copy(p[10]) }

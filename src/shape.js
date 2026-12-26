@@ -2,8 +2,8 @@
 // s — расстояние от носа вдоль тела, a — угол вокруг тела (0 = спина, ±π = живот).
 export const HEAD = 6.4      // где голова кончается и начинается тело
 export const LEN = 60        // длина всей змеи
-export const AROUND = 14     // сколько чешуек по кругу
-export const TILE = 0.92     // длина одного повтора чешуи
+export const AROUND = 17     // сколько чешуек по кругу
+export const TILE = 0.86     // длина одного повтора чешуи
 export const AMP = 0.075     // высота чешуйки
 
 const g = (x) => Math.exp(-x * x)

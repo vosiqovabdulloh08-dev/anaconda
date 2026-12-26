@@ -8,7 +8,7 @@ r.setPixelRatio(1); r.setSize(W, H); r.domElement.style.cssText = 'height:100vh;
 r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap
 const L = new THREE.TextureLoader(), t = { head: await L.loadAsync('/head.png'), body: await L.loadAsync('/body.png') }
 for (const k in t) { t[k].flipY = false; t[k].anisotropy = 16; t[k].wrapS = t[k].wrapT = THREE.RepeatWrapping }
-const envs = studioEnvs(r), sn = createSnake({ textures: t, quality: 1.4 })
+const envs = await studioEnvs(r), sn = createSnake({ textures: t, quality: 1.4 })
 const noise2 = (x, y) => Math.sin(x * 1.3 + 1.9 * Math.sin(y * 0.7)) + 0.6 * Math.sin(y * 1.7 - x * 0.6 + 1.5 * Math.sin(x * 0.9)) + 0.35 * Math.sin(x * 2.9 + y * 1.1 + Math.sin(y * 2.3))
 function plane(f, n = 360, size = 130) { const g = new THREE.PlaneGeometry(size, size, n, n), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, f(p.getX(i), p.getY(i))); g.computeVertexNormals(); return g }
 function rock(w, h, d, rough, seed) { const g = new THREE.BoxGeometry(w, h, d, 90, 60, 90), p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const q = v.clone(); const c = Math.hypot(Math.max(0, Math.abs(v.x) - w / 2 + 2), Math.max(0, Math.abs(v.y) - h / 2 + 2), Math.max(0, Math.abs(v.z) - d / 2 + 2)); const k = noise2(v.x * 0.35 + seed, v.z * 0.35 + v.y * 0.3) * rough; q.multiplyScalar(1 - Math.max(0, c - 2) * 0.05); q.x += k * (Math.abs(v.x) > w / 2 - 0.01 ? 1 : 0); q.z += k * (Math.abs(v.z) > d / 2 - 0.01 ? 1 : 0); q.y += 0.12 * k; p.setXYZ(i, q.x, q.y, q.z) } g.computeVertexNormals(); return g }

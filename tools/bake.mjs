@@ -21,13 +21,15 @@ const save = (name, w, h, H, du, dv, wrapV) => {
   const n = 512, H = new Float32Array(n * n)
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const u = x / n, v = y / n
+    // Чешуйка-лист лежит внахлёст: основание спрятано под соседкой, кончик приподнят. Максимум высот сам даёт нахлёст.
     let best = 0
-    for (const [cu, cv] of [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1]]) {
-      const dx = Math.abs(u - cu) * 2, dz = (v - cv) * 2
-      const d = Math.pow(Math.pow(dx, 1.22) + Math.pow(Math.abs(dz), 1.22), 1 / 1.22)
-      if (d >= 1) continue
-      const e = 1 - d
-      best = Math.max(best, 0.62 * smooth(0, 0.26, e) + 0.2 * (dz * 0.5 + 0.5) * smooth(0, 0.12, e) + 0.18 * Math.max(0, 1 - dx * 3.2) * smooth(0, 0.4, e))
+    for (let cv = -1; cv <= 2; cv += 0.5) for (const cu of cv % 1 ? [0.5] : [0, 1]) {
+      const dx = Math.abs(u - cu) * 2, z = (v - cv) / 0.62            // z: -1 основание, 1 кончик
+      if (Math.abs(z) >= 1) continue
+      const half = 0.98 * Math.pow(1 - Math.pow(Math.abs(z), z > 0 ? 1.7 : 2.6), 0.8), e = (half - dx)
+      if (e <= 0) continue
+      const lift = z * 0.5 + 0.5, keel = Math.exp(-((dx / 0.085) ** 2)) * smooth(-0.8, -0.2, z) * smooth(1, 0.7, z)
+      best = Math.max(best, smooth(0, 0.2, e) * (0.2 + 0.42 * lift + 0.16 * (1 - dx * dx)) + 0.2 * keel)
     }
     H[y * n + x] = best
   }
@@ -42,14 +44,14 @@ const save = (name, w, h, H, du, dv, wrapV) => {
   const P = (a, s) => { const [x, y] = headPoint(a, s); return [x, y, s] }
   const size = (a, s) => {
     const back = smooth(2.2, 5, s)
-    return (0.25 + 0.05 * smooth(0, 1.6, s)) * (1 - back) + 0.45 * back + 0.1 * smooth(0.9, 0.3, a) * smooth(1, 1.8, s) * (1 - back)
+    return (0.2 + 0.05 * smooth(0, 1.6, s)) * (1 - back) + 0.36 * back
   }
   const seeds = []
   const add = (a, s, r) => { const p = P(a, s); seeds.push({ p, r }); if (a > 1e-3 && a < Math.PI - 1e-3) seeds.push({ p: [-p[0], p[1], p[2]], r }) }
   // губные щитки ровными рядами
   for (let s = 0.14; s < 3.5; s += 0.33) { add(mouthAngle(s) - 0.2, s, 0.27); add(mouthAngle(s + 0.16) + 0.2, s + 0.16, 0.27) }
   // крупные щитки над глазами и по центру лба
-  add(0.62, 1.55, 0.5); add(0.6, 2.12, 0.46); add(0, 0.75, 0.32); add(0, 1.25, 0.36); add(0, 1.85, 0.46); add(0, 2.5, 0.48)
+  add(0.62, 1.55, 0.5); add(0.6, 2.12, 0.46)
   for (let k = 0; k < 60000; k++) {
     const a = rnd() < 0.08 ? 0 : rnd() * Math.PI, s = rnd() * (HEAD + 0.6), r = size(a, s), p = P(a, Math.min(s, HEAD)); p[2] = s
     if (a > 0 && Math.abs(p[0]) < r * 0.5) continue
@@ -73,7 +75,9 @@ const save = (name, w, h, H, du, dv, wrapV) => {
         if (d < f1) { f2 = f1; f1 = d; c = q } else if (d < f2) f2 = d
       }
       const e = f2 - f1, dz = (s - c.p[2]) / c.r
-      let v = 0.7 * smooth(0, 0.3, e) + 0.2 * smooth(0.1, 0.9, e) + 0.1 * smooth(-0.6, 0.6, dz) * smooth(0, 0.2, e)
+      // у гадюк голова в мелких килеватых чешуйках, задний край каждой приподнят
+      const side = Math.hypot(p[0] - c.p[0], p[1] - c.p[1]) / c.r, keel = Math.exp(-((side / 0.09) ** 2)) * smooth(1.6, 3, s) * smooth(0, 0.35, e)
+      let v = smooth(0, 0.34, e) * (0.42 + 0.26 * smooth(-0.6, 0.6, dz)) + 0.16 * smooth(0.1, 0.9, e) + 0.16 * keel
       const de = Math.hypot(Math.abs(p[0]) - eye[0], p[1] - eye[1], p[2] - eye[2])
       v = v * smooth(0.3, 0.46, de) + 0.5 * (1 - smooth(0.3, 0.46, de))
       H[y * w + x] = v; if (x > 0 && x < w / 2) H[y * w + (w - x)] = v

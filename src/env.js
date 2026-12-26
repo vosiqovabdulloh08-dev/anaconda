@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 // Свет студии собран из светящихся панелей: золоту нужно, что отражать.
-export function studioEnvs(renderer, steps = 7) {
+export async function studioEnvs(renderer, steps = 7, size = 256) {
   const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene()
   const panel = (w, h, p) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); return m.material.color }
   const room = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } },
@@ -13,10 +13,13 @@ export function studioEnvs(renderer, steps = 7) {
     [panel(9, 3, [3, -3, 16]), [0.35, 0.3, 0.3], [0.9, 0.75, 0.6]],
     [panel(5, 9, [-13, -1, -9]), [2.2, 0.08, 0.08], [0.05, 0.03, 0.02]],
   ]
-  return Array.from({ length: steps }, (_, i) => {
+  const out = []
+  for (let i = 0; i < steps; i++) {
     const k = i / (steps - 1)
     for (const [c, a, b] of parts) c.setRGB(...a.map((x, j) => x + (b[j] - x) * k))
     room.material.uniforms.a.value.setRGB(0.012 + 0.1 * k, 0.002 + 0.075 * k, 0.003 + 0.055 * k); room.material.uniforms.b.value.setRGB(0.05 + 0.75 * k, 0.004 + 0.74 * k, 0.006 + 0.7 * k)
-    return pm.fromScene(s, 0.015, 0.1, 100).texture
-  })
+    out.push(pm.fromScene(s, 0.015, 0.1, 100, { size }).texture)
+    await new Promise((r) => setTimeout(r, 16))   // по одной за кадр: всё сразу может подвесить слабую видеокарту
+  }
+  return out
 }

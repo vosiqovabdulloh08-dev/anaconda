@@ -1,8 +1,9 @@
-// Быстрая самопроверка: змея в каждой позе целая, нужной длины, голова симметрична, цены считаются.
+// Быстрая самопроверка: змея в каждой позе целая, нужной длины, голова симметрична, у каждой кнопки есть поза и цвет, картинки на месте.
 import assert from 'node:assert'
 import { POSES } from '../src/snake.js'
 import { headPoint, LEN, HEAD } from '../src/shape.js'
-import { cuffPrice, pieces } from '../src/data.js'
+import { forms, gems, metals, snakes } from '../src/data.js'
+import fs from 'node:fs'
 for (const [name, p] of Object.entries(POSES)) {
   let len = 0
   for (let i = 1; i < p.ps.length; i++) len += p.ps[i].distanceTo(p.ps[i - 1])
@@ -12,5 +13,8 @@ for (const [name, p] of Object.entries(POSES)) {
   assert(sharp < 1, `${name}: тело сгибается само в себя (${sharp.toFixed(2)})`)
 }
 for (let s = 0.1; s < HEAD; s += 0.3) for (const a of [0.4, 1.1, 2.3]) { const [x, y] = headPoint(a, s), [u, v] = headPoint(-a, s); assert(Math.abs(x + u) < 1e-9 && Math.abs(y - v) < 1e-9) }
-assert.equal(cuffPrice('emerald'), pieces[0].price); assert(cuffPrice('diamond') > cuffPrice('ruby'))
+const scene = fs.readFileSync(new URL('../src/scene.js', import.meta.url), 'utf8')
+for (const f of forms) assert(POSES[f.id], `нет позы ${f.id}`)
+for (const x of [...gems, ...metals]) assert(scene.includes(` ${x.id}: '#`), `нет цвета ${x.id} в scene.js`)
+for (const f of ['head.png', 'body.png', 'skin.jpg', 'skin-n.jpg', ...snakes.map((x) => x.img)]) assert(fs.existsSync(new URL('../public/' + f, import.meta.url)), `нет файла ${f}`)
 console.log('Всё в порядке')
