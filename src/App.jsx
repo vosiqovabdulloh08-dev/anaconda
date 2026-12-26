@@ -128,6 +128,7 @@ export default function App() {
             <div className="hero-ui">
               <div className="stones"><p aria-live="polite">{find(gems, gem).name}</p><div role="group" aria-label="Цвет глаз">{gems.map((g) => <button key={g.id} aria-pressed={g.id === gem} aria-label={g.name} title={g.name} onClick={() => setGem(g.id)}><Gem id={g.id} /></button>)}</div></div>
               <p className="hint">Листайте, и она станет золотой</p>
+              <p className="sign" lang="en">Directed by Abdullah<br />Made by Abdullah</p>
               <button className="btn light" onClick={() => goto('shop')}>В мастерскую</button>
             </div>
             <div className="wrist-ui">
@@ -159,7 +160,7 @@ export default function App() {
             <h3>{p.name}</h3><p className="latin" lang="la">{p.latin}</p><p>{p.text}</p>
           </article>)}</div>
           <div className="how" id="how"><h2>Как это сделано</h2><dl>{steps.map((x) => <div key={x.name}><dt>{x.name}</dt><dd>{x.text}</dd></div>)}</dl></div>
-          <footer><span className="logo">Анаконда</span><p>Учебный проект Абдуллоха. Украшения и цены придуманы, купить их нельзя. Three.js, GSAP, Lenis, React. Рука собрана из MakeHuman (CC0).</p><button className="link" onClick={() => goto('top')}>К началу</button></footer>
+          <footer><span className="logo">Анаконда</span><p>Учебный проект Абдуллоха. Украшения и цены придуманы, купить их нельзя. Three.js, GSAP, Lenis, React. Рука собрана из MakeHuman (CC0).</p><p className="sign" lang="en">Directed by Abdullah<br />Made by Abdullah</p><button className="link" onClick={() => goto('top')}>К началу</button></footer>
         </section>
       </main>
     </div>

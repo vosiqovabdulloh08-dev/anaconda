@@ -8,6 +8,7 @@
 
 - Oranienbaum by Oleg Pospelov and Jovanny Lemonad: [LICENSES/OFL-Oranienbaum.txt](LICENSES/OFL-Oranienbaum.txt)
 - Golos Text by The Golos Text Project Authors: [LICENSES/OFL-GolosText.txt](LICENSES/OFL-GolosText.txt)
+- Great Vibes by The Great Vibes Pro Project Authors: [LICENSES/OFL-GreatVibes.txt](LICENSES/OFL-GreatVibes.txt)
 
 ## Code
 

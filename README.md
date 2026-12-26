@@ -52,4 +52,4 @@ The site needs a graphics card with WebGL 2. It lowers its own resolution on slo
 
 ## Credits
 
-The list of authors and licences is in [CREDITS.md](CREDITS.md). Made with the help of Claude Code.
+The list of authors and licences is in [CREDITS.md](CREDITS.md).

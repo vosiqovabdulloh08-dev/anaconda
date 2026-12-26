@@ -39,6 +39,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; 
 .stones button { width: 52px; height: 60px } .stones svg, .gem svg { display: block; width: 100%; height: 100% }
 .stones button[aria-pressed=true] { border-color: var(--bone) } .stones button:hover { transform: translateY(-3px) }
 .hint { font-size: .94rem; padding-bottom: 12px }
+.sign { font: 400 1.75rem/1.2 'Great Vibes', cursive; white-space: nowrap } .hero-ui .sign { position: absolute; right: clamp(20px, 3vw, 48px); bottom: calc(clamp(20px, 3vw, 48px) + 76px); text-align: right; text-shadow: 0 0 3px #03100a, 0 1px 12px #03100a, 0 0 22px #03100a } footer .sign { color: var(--night) }
 .btn { padding: 15px 26px; font-weight: 500; transition: background .25s, color .25s }
 .light { background: var(--bone); color: var(--night) } .light:hover { background: #fff }
 .deep { background: var(--garnet); color: var(--bone); width: 100% } .deep:hover { background: #196a4d }
@@ -74,6 +75,7 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
   .top { padding: 14px 20px; grid-template-columns: 1fr auto } .top nav { display: none }
   .hero-title { top: 26vh; font-size: 21.4vw }
+  .hero-ui .sign { top: 74px; bottom: auto; right: 20px; font-size: 1.6rem }
   .hero-ui { grid-template-columns: 1fr auto; align-content: end; row-gap: 20px; padding-bottom: 26px } .hero-ui .btn { padding: 15px 16px; white-space: nowrap } .hint { grid-column: 1 / -1; grid-row: 2; text-align: center; padding: 0 } .stones > div { gap: 2px } .stones button { width: 48px; height: 56px }
   .wrist-ui { padding-bottom: 6vh }
   .pad { inset: 60px 0 446px 0 } .shop-ui::before { inset: auto 0 0; height: 392px; background: linear-gradient(#f1f1e600, var(--ivory) 12%) } .views { left: 50%; bottom: 398px; gap: 0 } .views button:nth-last-child(-n+2) { display: none } .views span { display: none } .views button { padding: 0 11px }
